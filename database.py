@@ -12,14 +12,13 @@ cursor.execute("PRAGMA foreign_keys = ON")
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS products (
     id integer NOT NULL PRIMARY KEY AUTOINCREMENT,
-    product_code varchar(50) UNIQUE,
+    product_code varchar(50),
     product_name varchar(255),
     secondary_name varchar(255),
     description TEXT,
     type varchar(20),
     vat_category varchar(50),
     unit varchar(20),
-    shelf_no varchar(50),
     selling_price decimal,
     selling_currency varchar(10)
 )
@@ -75,7 +74,7 @@ cursor.execute("""
     purchaseinvoice_id INTEGER,
     product_id INTEGER,
     description TEXT,
-    cost_center varchar(100) ,
+    warehouse varchar(100) ,
     quantity decimal,
     unit varchar(20),
     unit_price decimal,
@@ -125,14 +124,19 @@ CREATE TABLE IF NOT EXISTS sales_invoice_items (
 # =========================
 
 cursor.execute("""
-CREATE TABLE IF NOT EXISTS suppliers (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    supplier_name TEXT NOT NULL,
-    phone TEXT,
-    email TEXT,
-    address TEXT
-)
-""")
+    CREATE TABLE IF NOT EXISTS supplier (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        code TEXT,
+        category TEXT,
+        type TEXT,
+        notes TEXT,
+        place TEXT,
+        address TEXT,
+        mobile TEXT,
+        phone TEXT
+    )
+    """)
 
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS purchase_invoices (

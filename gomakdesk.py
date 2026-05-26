@@ -2,14 +2,14 @@ import sys
 import num2words
 import sqlite3
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QIcon
+from PyQt5.QtGui import QFont, QIcon, QColor
 from PyQt5.QtWidgets import (
     QApplication,
     QApplication, QWidget, QLabel, QPushButton, QLineEdit,
     QComboBox, QTextEdit, QHBoxLayout, QVBoxLayout,
     QGridLayout, QFrame, QTableWidget, QTableWidgetItem,
     QHeaderView, QTabWidget,QCalendarWidget,QWidget,QLabel,QPushButton,
-    QVBoxLayout,QHBoxLayout,QGridLayout,QDialog,QFrame,QMessageBox,QCompleter,QFormLayout
+    QVBoxLayout,QHBoxLayout,QGridLayout,QDialog,QFrame,QMessageBox,QCompleter,QFormLayout,QCheckBox
 )
 
 class PurchaseInvoiceUI(QWidget):
@@ -38,8 +38,6 @@ class PurchaseInvoiceUI(QWidget):
             QLineEdit,QComboBox,QTextEdit{
                 background:#ffffff;
                 border:1px solid #cfcfcf;
-                border-radius:6px;
-                padding:12px;
                 color:#333;
                 font-size:15px;
             }
@@ -62,8 +60,15 @@ class PurchaseInvoiceUI(QWidget):
                 background:#1f6dc0;
             }
 
+            QTableWidget{
+                background:#fff;
+                border:1px solid #ddd;
+                gridline-color:#e5e5e5;
+                font-size:13px;
+                padding: 15px;
+                height:45px;
+            }
             QTableWidget:hover{
-                background:#EDF5F0;
                 border:1px solid #ddd;
                 gridline-color:#e5e5e5;
                 font-size:13px;
@@ -161,18 +166,24 @@ class PurchaseInvoiceUI(QWidget):
         save_btn = QPushButton("Save")
         save_btn.setFixedHeight(45)
         save_btn.setStyleSheet("""
-            QPushButton{
-                background:#19B2FF;
-                color:white;
-                font-size:15px;
-                font-weight:300;
-                border-radius:6px;
-                padding:12px 20px;
-            }
-            QPushButton:hover{
-                background:#4ca644;
-            }
-        """)
+                    QPushButton{
+                        background-color: #1e88e5;
+                        color: white;
+                        border: 1px solid #1976d2;
+                        border-radius: 4px;
+                        font-size: 16px;
+                        font-family: Segoe UI;
+                        padding: 8px 16px;
+                    }
+
+                    QPushButton:hover{
+                        background-color: #2196f3;
+                    }
+
+                    QPushButton:pressed{
+                        background-color: #1565c0;
+                    }
+                    """)
 
         print_btn = QPushButton("🖨 Print")
         refresh_btn = QPushButton("⟳")
@@ -214,6 +225,7 @@ class PurchaseInvoiceUI(QWidget):
 
         self.top_content = QHBoxLayout()
         self.top_content.setSpacing(30)
+        
 
         # ================= LEFT FORM =================
         left_form = QFrame()
@@ -222,10 +234,10 @@ class PurchaseInvoiceUI(QWidget):
         left_layout.setVerticalSpacing(2)
         left_layout.setHorizontalSpacing(2)
 
-        row = 0
+       
 
         # Invoice
-        left_layout.addWidget(QLabel("Invoice"), row, 0)
+        left_layout.addWidget(QLabel("Invoice"), 0, 0)
 
         self.purchase_code = QLineEdit("PU")
         self.purchase_year = QLineEdit("2026")
@@ -249,83 +261,82 @@ class PurchaseInvoiceUI(QWidget):
         invoice_widget = QWidget()
         invoice_widget.setLayout(invoice_box)
 
-        left_layout.addWidget(invoice_widget, row, 1)
+        left_layout.addWidget(invoice_widget, 0, 1)
 
-        # Supplier Invoice
-        left_layout.addWidget(QLabel("Supplier Invoice"), row, 2)
-
-        self.supplier_invoice = QLineEdit("#0129")
-        self.supplier_invoice.setFixedHeight(42)
-        self.supplier_invoice.setFixedWidth(345)
-
-        left_layout.addWidget(self.supplier_invoice, row, 3)
-
-        row += 1
 
         # Date
-        left_layout.addWidget(QLabel("Date *"), row, 0)
+        left_layout.addWidget(QLabel("Date *"), 1, 0)
 
         # date_edit = QLineEdit("11/05/2026")
         self.doc_date = DateLineEdit()
         self.doc_date.setFixedHeight(42)
         self.doc_date.setFixedWidth(380)
 
-        left_layout.addWidget(self.doc_date, row, 1)
-
-        # Currency
-        left_layout.addWidget(QLabel("Currency *"), row, 2)
-
-        self.currency = QComboBox()
-        self.currency.addItems(["NGN", "USD", "EUR"])
-        self.currency.setFixedHeight(42)
-        self.currency.setFixedWidth(350)
-
-        left_layout.addWidget(self.currency, row, 3)
-
-        row += 1
+        left_layout.addWidget(self.doc_date, 1, 1)
 
         # Supplier
-        left_layout.addWidget(QLabel("Supplier *"), row, 0)
-
+        left_layout.addWidget(QLabel("Supplier *"), 2, 0)
         self.supplier = QComboBox()
-        self.supplier.addItem("CEEJAY")
         self.supplier.setFixedHeight(42)
         self.supplier.setFixedWidth(380)
 
-        left_layout.addWidget(self.supplier, row, 1)
+        left_layout.addWidget(self.supplier, 2, 1)
 
-        # Credit Facility
-        left_layout.addWidget(QLabel("Credit Facility *"), row, 2)
-
-        self.credits_fercility = QComboBox()
-        self.credits_fercility.addItems(["CREDIT", "CASH"])
-        self.credits_fercility.setFixedHeight(42)
-        self.credits_fercility.setFixedWidth(350)
-
-        left_layout.addWidget(self.credits_fercility, row, 3)
-
-        row += 1
 
         # Address
-        left_layout.addWidget(QLabel("Address *"), row, 0)
+        left_layout.addWidget(QLabel("Address *"), 3, 0)
 
         self.address = QTextEdit()
-        self.address.setText("ABUJA")
+        self.address.setText("--None--")
         self.address.setFixedHeight(90)
         self.address.setFixedWidth(380)
 
-        left_layout.addWidget(self.address, row, 1)
+        left_layout.addWidget(self.address, 3, 1)
 
-        row += 1
 
         # Project
-        left_layout.addWidget(QLabel("Project"), row, 0)
+        left_layout.addWidget(QLabel("Project"), 4, 0)
 
         self.project = QLineEdit()
         self.project.setFixedHeight(42)
         self.project.setFixedWidth(380)
 
-        left_layout.addWidget(self.project, row, 1)
+        left_layout.addWidget(self.project, 4, 1)
+
+     
+        # Supplier Invoice
+        left_layout.addWidget(QLabel("Supplier Invoice"), 0, 2)
+
+        self.supplier_invoice = QLineEdit("#0129")
+        self.supplier_invoice.setFixedHeight(42)
+        self.supplier_invoice.setFixedWidth(345)
+
+        left_layout.addWidget(self.supplier_invoice, 0, 3)
+
+
+        # Currency
+        left_layout.addWidget(QLabel("Currency *"), 1, 2)
+
+        self.currency = QComboBox()
+        non =["--None--"]
+        self.currency.addItems(non+["NGN", "USD", "EUR"])
+        self.currency.setFixedHeight(42)
+        self.currency.setFixedWidth(350)
+
+        left_layout.addWidget(self.currency, 1, 3)
+
+
+        # Credit Facility
+        left_layout.addWidget(QLabel("Credit Facility *"), 2, 2)
+        non =["--None--"]
+        self.credits_fercility = QComboBox()
+        self.credits_fercility.addItems(non+["CREDIT", "CASH", "30 Days"])
+        self.credits_fercility.setFixedHeight(42)
+        self.credits_fercility.setFixedWidth(350)
+
+        left_layout.addWidget(self.credits_fercility, 2, 3)
+
+     
 
         # ================= SUMMARY PANEL =================
         summary = QFrame()
@@ -411,13 +422,33 @@ class PurchaseInvoiceUI(QWidget):
         self.top_content.setSpacing(0)
         self.top_content.setContentsMargins(0,0,20,0)
 
+        #================GETTING DATA FROM DATABASE===================
+        def get_productId(self, product_name):
+            self.cursor.execute(f"SELECT id,product_code,product_name  FROM products WHERE product_code = {product_name}")
+            return self.cursor.fetchall()
+        
+        def get_Allproduct():
+            self.cursor.execute("SELECT * FROM products")
+            return self.cursor.fetchall()
+        def get_AllSupplier():
+            self.cursor.execute("SELECT * FROM supplier")
+            return self.cursor.fetchall()
+
+        def get_purchaseinvoiceId(self, supplier_name):
+            self.cursor.execute(f"SELECT supplier_name  FROM products WHERE product_code = {supplier_name}")
+            return self.cursor.fetchall()
+        def get_Allpurchaseinvoice(self):
+            self.cursor.execute("SELECT * FROM purchaseinvoice")
+            return self.cursor.fetchall()
+
         # ================= TABLE =================
         self.table = QTableWidget()
         self.table.setColumnCount(11)
         self.table.setColumnWidth(0, 10)
         self.table.setColumnWidth(1, 300)
-        self.table.setColumnWidth(2, 120)
-        self.table.setColumnWidth(4, 90)
+        self.table.setColumnWidth(2, 250)
+        self.table.setColumnWidth(3, 120)
+        self.table.setColumnWidth(4, 120)
         self.table.setHorizontalHeaderLabels([
             "","Product", "Description", "Warehouse",
             "Qty", "Unit", "Unit Price", "Amount",	"Disc%","Discount", "Gross Amount"
@@ -434,6 +465,27 @@ class PurchaseInvoiceUI(QWidget):
         self.table.itemChanged.connect(self.handle_item_change)
 
         # ===== PRODUCTS =====
+        self.product_data = get_Allproduct()
+        self.supplier_data = get_AllSupplier()
+        # data =[row[1] for row in self.supplier_data]
+        # non =["--None--"]
+        # self.supplier.addItems(non+data)
+
+        # Loop through the set of tuples
+        for row in self.supplier_data:
+            company_name = row[1]    # Index 0: 1, 2
+            company_address = row[6]  # Index 1: 
+            self.supplier.addItem(company_name, company_address)
+
+        self.supplier.currentIndexChanged.connect(self.on_selection_changed)
+
+        
+            
+        # print(data)
+        # for row in self.data:
+        #     print(f"{row[1]}{row[2]}")
+
+        
         self.products = {
             "Rice": 500,
             "Beans": 400,
@@ -448,7 +500,7 @@ class PurchaseInvoiceUI(QWidget):
         }
         self.add_row()
         save_btn.clicked.connect(self.save_data)
-        print(self.get_purchaseinvoice())
+        # print(self.get_purchaseinvoice())
 
         # ================= ADD TO MAIN =================
         content_layout.addLayout(self.top_content)
@@ -458,6 +510,11 @@ class PurchaseInvoiceUI(QWidget):
         main_layout.addWidget(top_bar)
         main_layout.addWidget(action_bar)
         main_layout.addWidget(tabs)
+    def on_selection_changed(self):
+        # Prints the unique ID (e.g., 1 or 2)
+        selected_id = self.supplier.currentData()
+        self.address.setText(selected_id)
+        # print(f"Selected Key/ID: {selected_id}")
     # ===== SEARCHABLE DROPDOWN =====
     def create_combo(self):
         combo = QComboBox()
@@ -484,6 +541,21 @@ class PurchaseInvoiceUI(QWidget):
             purchase_code, purchase_year, purchase_number, doc_date,
             supplier, address, project, currency, credit_facility
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, data)
+        self.conn.commit()
+        return self.cursor.lastrowid
+    #======== Get data data ========
+    def get_purchaseinvoiceitems(self):
+        self.cursor.execute("SELECT * FROM purchaseinvoiceitems")
+        return self.cursor.fetchall()
+    #======== save data ========
+    def add_purchaseinvoiceitems(self, data):
+        self.cursor.execute("""
+        INSERT INTO purchaseinvoiceitems (
+        purchaseinvoice_id, product_id, description, warehouse, 
+        quantity, unit, unit_price, discount_percentage, 
+        vat_percentage, amount, discount, net_amount
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, data)
         self.conn.commit()
         return self.cursor.lastrowid
@@ -530,8 +602,9 @@ class PurchaseInvoiceUI(QWidget):
         # 🔍 QLineEdit with dropdown
         self.line = QLineEdit()
         self.line.setPlaceholderText("Search product...")
-
-        items = list(self.products.keys())
+        product_dict = {row[2]: f"{row[1]} - {row[2]}" for row in self.product_data}
+        # print(product_dict)
+        items = list(product_dict.values())
         completer = QCompleter(items)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
@@ -549,12 +622,12 @@ class PurchaseInvoiceUI(QWidget):
         self.table.setCellWidget(row, 1, self.line)
 
 
-
         # Default values
         for col in [3, 5, 7]:
             item = QTableWidgetItem("0")
             item.setTextAlignment(Qt.AlignRight)
             self.table.setItem(row, col, item)
+            self.table.setRowHeight(col,60)
 
         # Read-only calculated fields
         for col in [6, 8, 9]:
@@ -693,12 +766,16 @@ class ProductFormUI(QWidget):
             }
 
             QLineEdit,
-            QTextEdit,
-            QComboBox {
+            QTextEdit
+             {
                 background: white;
                 border: 1px solid #d0d0d0;
                 border-radius: 4px;
                 padding: 8px;
+            }
+            QComboBox QAbstractItemView {
+                selection-background-color: #3498db; /* Highlight Background */
+                selection-color: #000;            /* Highlight Text Color */
             }
 
             QLineEdit {
@@ -727,7 +804,8 @@ class ProductFormUI(QWidget):
         """)
 
 
-  
+        self.conn = sqlite3.connect("wizardcloud_erp.db")
+        self.cursor = self.conn.cursor()
 
         main_layout = QVBoxLayout(self)
 
@@ -793,7 +871,7 @@ class ProductFormUI(QWidget):
         self.vat_combo.addItems(["VAT"])
 
         self.unit_combo = QComboBox()
-        self.unit_combo.addItems(["Pcs"])
+        self.unit_combo.addItems(["PCS", "BOX", "PACK", "KG", "LITRE"])
 
         self.price_edit = QLineEdit()
 
@@ -844,9 +922,34 @@ class ProductFormUI(QWidget):
 
         unit_widget = QWidget()
         unit_widget.setLayout(unit_layout)
+        
+
+
+        #====== save in database=======
+        def add_purchaseinvoiceitems(self, data):
+            self.cursor.execute("""
+            INSERT INTO purchaseinvoiceitems(
+                purchaseinvoice_id, product_id, description, warehouse,
+                quantity, unit, unit_price, discount_percentage, vat_percentage,
+                amount, discount, net_amount
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, data)
+
+            self.conn.commit()
+            return self.cursor.lastrowid
+        def add_product(self, data):
+            self.cursor.execute("""
+            INSERT INTO products(
+                product_code, product_name, secondary_name, description,
+                type, vat_category, unit, selling_price, selling_currency
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, data)
+
+            self.conn.commit()
+            return self.cursor.lastrowid
         #====== Get Product forms Value ======
         def saveProduct():
-            self.product_Object = (
+            product_Object = (
                 self.product_code.text(),
                 self.product_name.text(),
                 self.secondary_name.text(),
@@ -857,10 +960,11 @@ class ProductFormUI(QWidget):
                 self.price_edit.text(),
                 self.currency_combo.currentText()
             )
-            print(self.product_Object)
+            # print(product_Object)
+            id = add_product(self, product_Object)
+            print(id)
         #====== Save Product ======
         
-
         # Labels
         def make_label(text):
             lbl = QLabel(text)
@@ -884,6 +988,342 @@ class ProductFormUI(QWidget):
         # Add form to main tab
         self.main_tab.setLayout(form_layout)
 
+class SupplierForm(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("Supplier Form")
+        self.resize(1400, 650)
+        self.setStyleSheet("background:#efefef;")
+        self.conn = sqlite3.connect("wizardcloud_erp.db")
+        self.cursor = self.conn.cursor()
+        self.build_ui()
+
+    def build_ui(self):
+
+        # ================= MAIN LAYOUT =================
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(15)
+
+        # ======================================================
+        # LEFT SIDE
+        # ======================================================
+        left_widget = QWidget()
+        left_layout = QVBoxLayout(left_widget)
+        left_layout.setSpacing(10)
+        left_layout.setContentsMargins(0,0,50,0)
+
+        # TOP BAR
+        top_bar = QHBoxLayout()
+
+        title = QLabel("Main Information")
+        title.setFixedHeight(42)
+        title.setStyleSheet("""
+            background:#428bca;
+            color:white;
+            font-size:16px;
+            padding-left:15px;
+            border-radius:3px;
+        """)
+        title.setMinimumWidth(190)
+
+        top_bar.addWidget(title)
+        top_bar.addStretch()
+
+        active_label = QLabel("Active")
+        active_label.setStyleSheet("""
+            color:green;
+            font-size:15px;
+        """)
+
+        edit_btn = QPushButton("✎")
+        edit_btn.setFixedSize(32, 32)
+        edit_btn.setStyleSheet("""
+            QPushButton{
+                border:none;
+                color:#428bca;
+                font-size:22px;
+                background:transparent;
+            }
+        """)
+
+        top_bar.addWidget(active_label)
+        top_bar.addWidget(edit_btn)
+
+        left_layout.addLayout(top_bar)
+
+        # FORM AREA
+        form_frame = QFrame()
+        form_frame.setStyleSheet("""
+            QFrame{
+                background:#efefef;
+            }
+
+            QLabel{
+                font-size:15px;
+                font-weight:bold;
+                color:black;
+            }
+
+            QLineEdit, QTextEdit, QComboBox{
+                background:white;
+                border:1px solid #c8c8c8;
+                border-radius:5px;
+                padding:8px;
+                font-size:14px;
+            }
+
+            QLineEdit{
+                min-height:32px;
+            }
+
+            QComboBox{
+                min-height:34px;
+            }
+
+            QTextEdit{
+                min-height:110px;
+            }
+        """)
+
+        grid = QGridLayout(form_frame)
+        grid.setHorizontalSpacing(20)
+        grid.setVerticalSpacing(14)
+
+        # ================= INPUTS =================
+        self.id_input = QLineEdit()
+
+        self.name_input = QLineEdit()
+
+        self.code_input = QLineEdit()
+
+        self.category_combo = QComboBox()
+        self.category_combo.addItems([
+            "Spare Parts Supplier",
+            "General Supplier",
+            "Retail Supplier"
+        ])
+
+        self.type_combo = QComboBox()
+        self.type_combo.addItems([
+            "Local",
+            "International"
+        ])
+
+        self.notes_input = QTextEdit()
+
+        add_btn = QPushButton("+")
+        add_btn.setFixedSize(34, 34)
+        add_btn.setStyleSheet("""
+            QPushButton{
+                background:#00cc00;
+                color:white;
+                border:none;
+                border-radius:17px;
+                font-size:20px;
+                font-weight:bold;
+            }
+        """)
+
+        # ================= LABELS =================
+        grid.addWidget(QLabel("ID"), 0, 0)
+        grid.addWidget(self.id_input, 0, 1)
+
+        grid.addWidget(QLabel("Name *"), 1, 0)
+        grid.addWidget(self.name_input, 1, 1)
+
+        grid.addWidget(QLabel("Code"), 2, 0)
+        grid.addWidget(self.code_input, 2, 1)
+
+        grid.addWidget(QLabel("Category *"), 3, 0)
+
+        category_layout = QHBoxLayout()
+        category_layout.setContentsMargins(0, 0, 0, 0)
+        category_layout.addWidget(self.category_combo)
+        category_layout.addWidget(add_btn)
+
+        category_widget = QWidget()
+        category_widget.setLayout(category_layout)
+
+        grid.addWidget(category_widget, 3, 1)
+
+        grid.addWidget(QLabel("Type"), 4, 0)
+        grid.addWidget(self.type_combo, 4, 1)
+
+        grid.addWidget(QLabel("Notes"), 5, 0)
+        grid.addWidget(self.notes_input, 5, 1)
+
+        left_layout.addWidget(form_frame)
+
+        # ======================================================
+        # RIGHT SIDE
+        # ======================================================
+        right_widget = QWidget()
+        right_layout = QVBoxLayout(right_widget)
+
+        tabs = QTabWidget()
+        tabs.setStyleSheet("""
+            QTabWidget::pane{
+                border:1px solid #b8c7d6;
+                background:#dce6f1;
+            }
+
+            QTabBar::tab{
+                background:transparent;
+                padding:10px 25px;
+                font-size:15px;
+                color:black;
+            }
+
+            QTabBar::tab:selected{
+                background:#428bca;
+                color:white;
+            }
+        """)
+
+        # ================= ADDRESS TAB =================
+        address_tab = QWidget()
+        address_layout = QVBoxLayout(address_tab)
+
+        top_green = QPushButton("+")
+        top_green.setFixedSize(28, 28)
+        top_green.setStyleSheet("""
+            QPushButton{
+                background:#00cc00;
+                color:white;
+                border:none;
+                border-radius:14px;
+                font-size:18px;
+                font-weight:bold;
+            }
+        """)
+
+        address_layout.addWidget(top_green, alignment=Qt.AlignLeft)
+
+        address_form = QWidget()
+        address_form.setStyleSheet("""
+            QLabel{
+                font-size:15px;
+                font-weight:bold;
+            }
+
+            QLineEdit, QTextEdit{
+                background:white;
+                border:1px solid #c8c8c8;
+                border-radius:5px;
+                padding:8px;
+                font-size:14px;
+            }
+
+            QLineEdit{
+                min-height:32px;
+            }
+        """)
+
+        address_grid = QGridLayout(address_form)
+        address_grid.setHorizontalSpacing(18)
+        address_grid.setVerticalSpacing(16)
+
+        self.check_default = QCheckBox()
+
+        self.place_input = QLineEdit()
+        self.place_input.setPlaceholderText("Home/Office...")
+        self.address_input = QTextEdit()
+        self.mobile_input = QLineEdit()
+        self.phone_input = QLineEdit()
+        address_grid.addWidget(self.check_default, 0, 0)
+
+        address_grid.addWidget(QLabel("Place *"), 0, 1)
+        address_grid.addWidget(self.place_input, 0, 2)
+
+        address_grid.addWidget(QLabel("Address *"), 1, 1)
+        address_grid.addWidget(self.address_input, 1, 2)
+
+        address_grid.addWidget(QLabel("Mobile"), 2, 1)
+        address_grid.addWidget(self.mobile_input, 2, 2)
+
+        address_grid.addWidget(QLabel("Phone 1"), 3, 1)
+        address_grid.addWidget(self.phone_input, 3, 2)
+
+        address_layout.addWidget(address_form)
+
+        # ================= CONTACT TAB =================
+        contact_tab = QWidget()
+        tabs.addTab(address_tab, "Address")
+        tabs.addTab(contact_tab, "Contacts")
+        right_layout.addWidget(tabs)
+
+        # ======================================================
+        # ADD TO MAIN LAYOUT
+        # ======================================================
+        main_layout.addWidget(left_widget, 55)
+        main_layout.addWidget(right_widget, 45)
+
+        # ================= SAVE BUTTON =================
+        save_btn = QPushButton("SAVE")
+        save_btn.setFixedHeight(42)
+        save_btn.setMaximumWidth(120)
+        save_btn.setStyleSheet("""
+            QPushButton{
+                background:#428bca;
+                color:white;
+                font-size:16px;
+                font-weight:bold;
+                border:none;
+                border-radius:5px;
+                padding:10px;
+            }
+
+            QPushButton:hover{
+                background:#3071a9;
+            }
+        """)
+
+        left_layout.addWidget(save_btn)
+
+        # ================= BUTTON ACTION =================
+        save_btn.clicked.connect(self.save_data)
+
+    # ======================================================
+    # GET INPUT VALUES
+    # ======================================================
+    def add_supplier(self, data):
+        self.cursor.execute("""
+        INSERT INTO supplier (
+        name, code, category, type, notes, place, address, mobile, phone
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, data)
+        self.conn.commit()
+        return self.cursor.lastrowid
+        
+    def save_data(self):
+        data = {
+        "Name": self.name_input.text(),
+        "Code": self.code_input.text(),
+        "Category": self.category_combo.currentText(),
+        "Type": self.type_combo.currentText(),
+        "Notes": self.notes_input.toPlainText(),
+        "Place": self.place_input.text(),
+        "Address": self.address_input.toPlainText(),
+        "Mobile": self.mobile_input.text(),
+        "Phone": self.phone_input.text(),
+    }
+        values = (
+        str(data["Name"]),
+        str(data["Code"]),
+        str(data["Category"]),
+        str(data["Type"]),
+        str(data["Notes"]),
+        str(data["Place"]),
+        str(data["Address"]),
+        str(data["Mobile"]),
+        str(data["Phone"])
+    )
+        print("\n===== FORM DATA =====")
+        self.add_supplier(values)
+        # for key, value in data.items():
+        #     print(f"{key}: {value}")
 
 class CalendarPopup(QDialog):
     def __init__(self, parent=None):
@@ -998,6 +1438,9 @@ class ModuleButton(QPushButton):
         elif self.module_name == "Product":
             self.product_window = ProductFormUI()
             self.product_window.show()
+        elif self.module_name == "Supplier":
+            self.supplier_window = SupplierForm()
+            self.supplier_window.show()
         else:
             QMessageBox.information(
             self,
@@ -1158,7 +1601,7 @@ class DashboardUI(QWidget):
             ("👨‍💼", "Product"),
             ("📈", "Sales"),
 
-            ("🏦", "Banking"),
+            ("🏦", "Supplier"),
             ("🛒", "Purchases"),
             ("🧾", "Reports"),
 
@@ -1210,8 +1653,8 @@ if __name__ == "__main__":
 
     app.setFont(QFont("Roboto", 13))
     app.setStyle('Fusion') 
-    window = ProductFormUI()
-    window.showMaximized()
+    window = PurchaseInvoiceUI()
+    window.show()
 
 
     sys.exit(app.exec_())

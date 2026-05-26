@@ -370,3 +370,7 @@ if __name__ == "__main__":
     window = PurchaseInvoiceUI()
     window.show()
     sys.exit(app.exec_())
+
+
+
+    
