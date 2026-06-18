@@ -51,42 +51,44 @@ CREATE TABLE IF NOT EXISTS stock_transactions (
 )
 """)
 
-cursor.execute(""" 
-CREATE TABLE "purchaseinvoice" (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    purchase_code TEXT,
-    purchase_year TEXT,
-    purchase_number TEXT,
-    doc_date TEXT,
-    supplier TEXT,
-    address TEXT,
-    project TEXT,
-    currency TEXT,
-    credit_facility Text,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS "invoice" (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        invoice_code TEXT,
+        invoice_year TEXT,
+        invoice_number TEXT UNIQUE, -- Added UNIQUE to prevent duplicate invoice logging
+        doc_date TEXT NOT NULL,      -- Crucial financial compliance field
+        supplier TEXT NOT NULL,      -- Crucial financial compliance field
+        address TEXT,
+        project TEXT,
+        currency TEXT,
+        credit_facility TEXT,
+        invoice_status TEXT,
+
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
 """)
 
 cursor.execute("""
-    CREATE TABLE "purchaseinvoiceitems" (
-    id integer NOT NULL PRIMARY KEY AUTOINCREMENT,
-    purchaseinvoice_id INTEGER,
-    product_id INTEGER,
-    description TEXT,
-    warehouse varchar(100) ,
-    quantity decimal,
-    unit varchar(20),
-    unit_price decimal,
-    discount_percentage decimal,
-    vat_percentage decimal,
-    amount decimal,
-    discount decimal,
-    net_amount decimal,
-    FOREIGN KEY (purchaseinvoice_id) REFERENCES purchaseinvoice(id),
-    FOREIGN KEY (product_id) REFERENCES products(id)
-    
-)
+    CREATE TABLE IF NOT EXISTS "invoiceitems" (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        invoice_id INTEGER NOT NULL,
+        product_id INTEGER NOT NULL,
+        description TEXT,
+        warehouse TEXT,
+        quantity REAL NOT NULL DEFAULT 0.0,
+        unit TEXT,
+        unit_price REAL NOT NULL DEFAULT 0.0,
+        discount_percentage REAL NOT NULL DEFAULT 0.0,
+        vat_percentage REAL NOT NULL DEFAULT 0.0,
+        amount REAL NOT NULL DEFAULT 0.0,
+        discount REAL NOT NULL DEFAULT 0.0,
+        net_amount REAL NOT NULL DEFAULT 0.0,
+        
+        FOREIGN KEY (invoice_id) REFERENCES invoice(id) ON DELETE CASCADE,
+        FOREIGN KEY (product_id) REFERENCES products(id)
+    );
 """)
 
 # =========================

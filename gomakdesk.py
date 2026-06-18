@@ -1,5 +1,7 @@
-import sys
+import sys, datetime
 import num2words
+from collections import defaultdict
+import math
 import sqlite3
 from PyQt5.QtCore import Qt
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -13,14 +15,17 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,QHBoxLayout,QGridLayout,QDialog,QFrame,QMessageBox,QCompleter,QFormLayout,QCheckBox
 )
 
-class PurchaseInvoiceUI(QWidget):
+class InvoiceUI(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Purchase Invoice")
+        self.setWindowTitle("Invoice")
         self.conn = sqlite3.connect("wizardcloud_erp.db")
         self.cursor = self.conn.cursor()
         self.invalid_cell = None 
+        self.NONE_OPTION = ["--None--"]
+        self.INVOICES_TYPE = "Purchase_Invoice"
+        self.current_year = str(datetime.datetime.now().year)
         # self.resize(1520, 950)
         # self.setMinimumSize(1600, 850)
         # self.setGeometry(0, 0, 100, 400)
@@ -153,7 +158,7 @@ class PurchaseInvoiceUI(QWidget):
 
         action_layout = QHBoxLayout(action_bar)
         action_layout.setContentsMargins(5, 1, 1, 1)
-        action_layout.setSpacing(15)
+        action_layout.setSpacing(5)
 
         new_btn = QPushButton("➕ New")
         new_btn.setFixedHeight(35)
@@ -231,7 +236,7 @@ class PurchaseInvoiceUI(QWidget):
         
         # ================= MAIN CONTENT =================
         content_layout = QVBoxLayout(invoice_tab)
-        content_layout.setContentsMargins(10, 10, 10, 100)
+        content_layout.setContentsMargins(0, 0, 0, 50)
 
         self.top_content = QHBoxLayout()
         self.top_content.setSpacing(0)
@@ -257,23 +262,23 @@ class PurchaseInvoiceUI(QWidget):
         invoice_label = QLabel("Invoice")
         invoice_label.setFixedWidth(80) # Lock label width so inputs line up perfectly
         
-        self.purchase_code = QLineEdit("PU")
-        self.purchase_year = QLineEdit("2026")
-        self.purchase_number = QLineEdit("1422")
+        self.invoice_code = QLineEdit("PU")
+        self.invoice_year = QLineEdit(self.current_year)
+        self.invoice_number = QLineEdit()
 
-        self.purchase_code.setFixedHeight(35)
-        self.purchase_year.setFixedHeight(35)
-        self.purchase_number.setFixedHeight(35)
+        self.invoice_code.setFixedHeight(35)
+        self.invoice_year.setFixedHeight(35)
+        self.invoice_number.setFixedHeight(35)
         
-        self.purchase_code.setFixedWidth(60)
-        self.purchase_year.setFixedWidth(80)
-        self.purchase_number.setFixedWidth(234) # 380 total minus fields and 6px gaps
+        self.invoice_code.setFixedWidth(122)
+        self.invoice_year.setFixedWidth(122)
+        self.invoice_number.setFixedWidth(120) # 380 total minus fields and 6px gaps
 
         invoice_sub_layout = QHBoxLayout()
-        invoice_sub_layout.setSpacing(6)
-        invoice_sub_layout.addWidget(self.purchase_code)
-        invoice_sub_layout.addWidget(self.purchase_year)
-        invoice_sub_layout.addWidget(self.purchase_number)
+        # invoice_sub_layout.setSpacing(6)
+        invoice_sub_layout.addWidget(self.invoice_code)
+        invoice_sub_layout.addWidget(self.invoice_year)
+        invoice_sub_layout.addWidget(self.invoice_number)
 
         invoice_row.addWidget(invoice_label)
         invoice_row.addLayout(invoice_sub_layout)
@@ -301,6 +306,9 @@ class PurchaseInvoiceUI(QWidget):
         supplier_label.setFixedWidth(80)
         
         self.supplier = QComboBox()
+        # self.supplier.addItems(self.NONE_OPTION)
+        self.supplier.blockSignals(True)
+        self.supplier.addItem("--None--", None)
         self.supplier.setFixedHeight(35)
         self.supplier.setFixedWidth(380)
 
@@ -315,7 +323,7 @@ class PurchaseInvoiceUI(QWidget):
         address_label.setFixedWidth(80)
         
         self.address = QTextEdit()
-        self.address.setText("--None--")
+        self.address.setText("--Non--")
         self.address.setFixedHeight(60)
         self.address.setFixedWidth(380)
 
@@ -341,7 +349,7 @@ class PurchaseInvoiceUI(QWidget):
         
         # ////////////////////////////////////////////////////////////////////
         self.verticalLayoutWidget_2 = QtWidgets.QWidget(frame1)
-        self.verticalLayoutWidget_2.setGeometry(QtCore.QRect(520, -5, 491, 235))
+        self.verticalLayoutWidget_2.setGeometry(QtCore.QRect(520, 50, 491, 235))
         self.verticalLayoutWidget_2.setObjectName("verticalLayoutWidget_2")
 
         main_vbox_2 = QVBoxLayout(self.verticalLayoutWidget_2)
@@ -351,14 +359,14 @@ class PurchaseInvoiceUI(QWidget):
         LABEL_WIDTH = 120
         INPUT_WIDTH = 210
         INPUT_HEIGHT = 35
-        NONE_OPTION = ["--None--"]
+        self.NONE_OPTION = ["--None--"]
 
         # 1. Supplier Invoice Row
         supplier_invoice_row = QHBoxLayout()
         supplier_invoice_label = QLabel("Supplier Invoice")
         supplier_invoice_label.setFixedWidth(LABEL_WIDTH)
 
-        self.supplier_invoice = QLineEdit("#0129")
+        self.supplier_invoice = QLineEdit()
         self.supplier_invoice.setFixedHeight(INPUT_HEIGHT)
         self.supplier_invoice.setFixedWidth(INPUT_WIDTH)
 
@@ -373,7 +381,7 @@ class PurchaseInvoiceUI(QWidget):
         currency_label.setFixedWidth(LABEL_WIDTH)  # FIXED: Target correct variable & use consistent width
 
         self.currency = QComboBox()
-        self.currency.addItems(NONE_OPTION + ["NGN", "USD", "EUR"])
+        self.currency.addItems(self.NONE_OPTION + ["NGN", "USD", "EUR"])
         self.currency.setFixedHeight(INPUT_HEIGHT)
         self.currency.setFixedWidth(INPUT_WIDTH)
 
@@ -388,7 +396,7 @@ class PurchaseInvoiceUI(QWidget):
         credits_fercility_label.setFixedWidth(LABEL_WIDTH)  # FIXED: Use consistent width
         
         self.credits_fercility = QComboBox()
-        self.credits_fercility.addItems(NONE_OPTION + ["CREDIT", "CASH", "30 Days"])
+        self.credits_fercility.addItems(self.NONE_OPTION + ["CREDIT", "CASH", "30 Days"])
         self.credits_fercility.setFixedHeight(INPUT_HEIGHT)
         self.credits_fercility.setFixedWidth(INPUT_WIDTH)
         
@@ -543,10 +551,13 @@ class PurchaseInvoiceUI(QWidget):
         # self.supplier.addItems(non+data)
 
         # Loop through the set of tuples
+        # print(self.supplier_data)
         for row in self.supplier_data:
             company_name = row[1]    # Index 0: 1, 2
-            company_address = row[6]  # Index 1: 
+            company_address = row[7]  # Index 1: 
             self.supplier.addItem(company_name, company_address)
+
+        self.supplier.blockSignals(False)
         self.supplier.currentIndexChanged.connect(self.on_selection_changed)
 
 
@@ -584,44 +595,215 @@ class PurchaseInvoiceUI(QWidget):
         selected_id = self.supplier.currentData()
         self.address.setText(selected_id)
         # print(f"Selected Key/ID: {selected_id}")
-    # ===== SEARCHABLE DROPDOWN =====
-    def create_combo(self):
-        combo = QComboBox()
-        combo.setEditable(True)
-
-        items = list(self.units.values())
-        combo.addItems(items)
-
-        completer = QCompleter(items)
-        completer.setCaseSensitivity(Qt.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchContains)
-
-        combo.setCompleter(completer)
-        return combo
-    
     #======== Get data data ========
-    def get_purchaseinvoice(self):
-        self.cursor.execute("SELECT * FROM purchaseinvoice")
+    def get_invoice(self):
+        self.cursor.execute("SELECT * FROM invoice")
         return self.cursor.fetchall()
     #======== save data ========
-    def add_purchaseinvoice(self, data):
+
+
+    def generate_next_invoice_number(self):
+        """
+        Looks into the database to find the last assigned invoice number for the 
+        current calendar year and increments it by 1 to create a unique sequence.
+        """
+        # 1. Grab the current calendar year (e.g., 2026)
+        current_year = str(datetime.datetime.now().year)
+        
+        # 2. Extract the highest numerical value assigned to an invoice in this specific year
         self.cursor.execute("""
-        INSERT INTO purchaseinvoice(
-            purchase_code, purchase_year, purchase_number, doc_date,
-            supplier, address, project, currency, credit_facility
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, data)
-        self.conn.commit()
-        return self.cursor.lastrowid
+            SELECT MAX(CAST(invoice_number AS INTEGER)) 
+            FROM invoice 
+            WHERE invoice_year = ?
+        """, (current_year,))
+        
+        result = self.cursor.fetchone()[0]
+        
+        # 3. Calculate the next sequential integer step
+        if result is None:
+            next_num = 1  # This is the very first invoice for this fiscal year
+        else:
+            next_num = int(result) + 1  # Step up by 1 sequential digit increment
+            
+        # 4. Formats integer into a 4-digit padded code string (e.g., 1 -> "0001", 12 -> "0012")
+        formatted_number = f"{next_num:04d}"
+        
+        return formatted_number
+
+    def save_or_update_invoice_transaction(self, form_payload, items_list):
+        """
+        Unified Form Payload Transaction:
+        - If form_payload['invoice_number'] exists in DB -> Updates it.
+        - If form_payload['invoice_number'] is blank -> Generates a new number and inserts it.
+        
+        Expected form_payload structure:
+        form_payload = {
+            "invoice_code": "INV",
+            "invoice_year": "2026",
+            "invoice_number": self.supplier_invoice.text().strip(),
+            "doc_date": self.date_input.text().strip(),
+            "supplier": self.supplier_input.text().strip(),
+            "address": self.address_input.text().strip(),
+            "project": self.project_input.text().strip(),
+            "currency": self.currency.currentText(),
+            "credit_facility": self.credits_fercility.currentText(),
+            "invoice_status": "Unpaid"
+        }
+        """
+        try:
+            # Check if the user provided an invoice number
+            provided_number = form_payload["invoice_number"].strip()
+            print(provided_number)
+            
+            # =================================================================
+            # WAY 1: UPDATE AN EXISTING INVOICE RECORD
+            # =================================================================
+            if provided_number:
+                self.cursor.execute("SELECT id FROM invoice WHERE invoice_number = ?", (provided_number,))
+                result = self.cursor.fetchone()
+                
+                if result:
+                    invoice_id = result[0]
+                    
+                    # Add the ID dynamically into our payload dict for processing
+                    form_payload["id"] = invoice_id
+                    
+                    self.cursor.execute("""
+                        UPDATE invoice SET 
+                            doc_date = :doc_date, 
+                            supplier = :supplier,
+                            address = :address,
+                            project = :project,
+                            currency = :currency,
+                            credit_facility = :credit_facility,
+                            invoice_status = :invoice_status,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE id = :id
+                    """, form_payload)
+                    
+                    # Clear out old nested line items to prevent leftovers or duplicates
+                    self.cursor.execute("DELETE FROM invoiceitems WHERE invoice_id = ?", (invoice_id,))
+                    print(f"Way 1: Updated Invoice {provided_number}. Old child rows cleared.")
+                else:
+                    QMessageBox.warning(self, "Validation Error", f"Invoice number '{provided_number}' was not found to update.")
+                    return None
+
+            # =================================================================
+            # WAY 2: CREATE A BRAND NEW INVOICE RECORD
+            # =================================================================
+            else:
+                # Generate the next safe unique code sequence automatically
+                generated_number = self.generate_next_invoice_number()
+                
+                # Inject the clean generated string straight back into our payload dictionary object
+                form_payload["invoice_number"] = generated_number
+                
+                self.cursor.execute("""
+                    INSERT INTO invoice (
+                        invoice_code, invoice_year, invoice_number, doc_date, 
+                        supplier, address, project, currency, credit_facility, invoice_status
+                    ) VALUES (
+                        :invoice_code, :invoice_year, :invoice_number, :doc_date, 
+                        :supplier, :address, :project, :currency, :credit_facility, :invoice_status
+                    )
+                """, form_payload)
+                
+                invoice_id = self.cursor.lastrowid
+                provided_number = generated_number
+                print(f"Way 2: New invoice created. Sequence assigned: {provided_number}")
+
+            # =================================================================
+            # CHILD OPERATIONS: Save lines to your invoiceitems child table
+            # =================================================================
+            compiled_items = []
+            for item in items_list:
+                compiled_items.append((
+                    invoice_id, item['product_id'], item['description'], item['warehouse'],
+                    item['quantity'], item['unit'], item['unit_price'], 
+                    item['discount_percentage'], item['vat_percentage'],
+                    item['amount'], item['discount'], item['net_amount']
+                ))
+                
+            self.cursor.executemany("""
+                INSERT INTO invoiceitems (
+                    invoice_id, product_id, description, warehouse,
+                    quantity, unit, unit_price, discount_percentage, vat_percentage,
+                    amount, discount, net_amount
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """, compiled_items)
+
+            # Commit everything securely at once!
+            self.conn.commit()
+            QMessageBox.information(self, "Success", f"Invoice '{provided_number}' processed successfully!")
+            self.invoice_number.setText(provided_number)
+            return invoice_id
+
+        except sqlite3.Error as e:
+            self.conn.rollback()  # Wipe out structural operations changes if errors pop up
+            QMessageBox.critical(self, "Database Error", f"Could not complete multi-row transaction execution:\n{e}")
+            return None
+
+    def commit_invoice_pipeline(self, form_payload):
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                # Re-fetch the latest code sequence at the exact split-second of clicking save
+                fresh_invoice_num = self.generate_next_invoice_number()
+                form_payload[2] = fresh_invoice_num
+                
+                self.cursor.execute("""
+                    INSERT OR REPLACE INTO invoice(
+                    invoice_code, invoice_year, invoice_number, doc_date,
+                    supplier, address, project, currency, credit_facility, invoice_status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, form_payload)
+                self.conn.commit()
+                return self.cursor.lastrowid
+                
+            except sqlite3.IntegrityError as e:
+                self.conn.rollback()
+                if "UNIQUE constraint failed" in str(e) and attempt < max_retries - 1:
+                    # If someone else snagged the number a millisecond prior, loop back and try the next incremental step
+                    continue
+                else:
+                    raise QMessageBox.critical(self, "Database Error", f"An unexpected error occurred:\n{e}")
+
+    def add_invoice(self, data):
+        try:
+
+            self.cursor.execute("""
+            INSERT INTO invoice(
+                invoice_code, invoice_year, invoice_number, doc_date,
+                supplier, address, project, currency, credit_facility, invoice_status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, data)
+            self.conn.commit()
+            return self.cursor.lastrowid
+        except sqlite3.IntegrityError as e:
+            self.conn.rollback() # Cancel transaction queue
+            
+            if "UNIQUE constraint failed: invoice.invoice_number" in str(e):
+            # Error Alert for Duplicate Entries
+                msg = QMessageBox(self)
+                msg.setIcon(QMessageBox.Warning)
+                msg.setWindowTitle("Duplicate Invoice Number")
+                msg.setText("The Invoice Number you entered already exists.")
+                msg.setInformativeText("Please check your records and provide a unique number.")
+                
+                # Apply your clean app theme styling if desired
+                msg.setStyleSheet("QLabel{ font-size: 13px; } QPushButton{ width: 80px; height: 28px; }")
+                msg.exec_()
+        else:
+            QMessageBox.critical(self, "Database Error", f"An unexpected error occurred:\n{e}")
     #======== Get data data ========
-    def get_purchaseinvoiceitems(self):
-        self.cursor.execute("SELECT * FROM purchaseinvoiceitems")
+    def get_invoiceitems(self):
+        self.cursor.execute("SELECT * FROM invoiceitems")
         return self.cursor.fetchall()
     #======== save data ========
-    def add_purchaseinvoiceitems(self, data):
+    def add_invoiceitems(self, data):
         self.cursor.execute("""
-        INSERT INTO purchaseinvoiceitems (
-        purchaseinvoice_id, product_id, description, warehouse, 
+        INSERT INTO invoiceitems (
+        invoice_id, self.product_id, description, warehouse, 
         quantity, unit, unit_price, discount_percentage, 
         vat_percentage, amount, discount, net_amount
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -630,21 +812,36 @@ class PurchaseInvoiceUI(QWidget):
         return self.cursor.lastrowid
     
     def save_data(self):
-        puchaseinvoice_data = (
-            self.purchase_code.text(),
-            self.purchase_year.text(),
-            self.purchase_number.text(),
-            self.doc_date.text(),
-            self.supplier.currentText(),
-            self.address.toPlainText(),
-            self.project.text(),
-            self.currency.currentText(),
-            self.credits_fercility.currentText()
-        )
-        # print(puchaseinvoice_data)
-        # id = self.add_purchaseinvoice(puchaseinvoice_data)
+    
+        # invoice_data = [
+        #     self.invoice_code.text(),
+        #     self.invoice_year.text(),
+        #     self.invoice_number.text(),
+        #     self.doc_date.text(),
+        #     self.supplier.currentText(),
+        #     self.address.toPlainText(),
+        #     self.project.text(),
+        #     self.currency.currentText(),
+        #     self.credits_fercility.currentText(),
+        #     self.INVOICES_TYPE
+        # ]
+
+        form_payload = {
+            "invoice_code": self.invoice_code.text().strip(),
+            "invoice_year": self.invoice_year.text().strip(),
+            "invoice_number": self.invoice_number.text().strip(),
+            "doc_date": self.doc_date.text().strip(),
+            "supplier": self.supplier.currentText().strip(),
+            "address": self.address.toPlainText().strip(),
+            "project": self.project.text().strip(),
+            "currency": self.currency.currentText(),
+            "credit_facility": self.credits_fercility.currentText(),
+            "invoice_status": self.INVOICES_TYPE
+        }
+        # print(invoice_data)
+        # parent_invioce_id = self.save_or_update_invoice_transaction(form_payload)
         # print("###",id)
-        data_range = []
+        items_range = []
 
         # Iterate through every row currently in your table
         for row in range(self.table.rowCount()):
@@ -725,7 +922,6 @@ class PurchaseInvoiceUI(QWidget):
                 if txt:
                     try:
                         unit_price = float(txt)
-                        cal
                     except ValueError:
                         handle_widget_error(6, "Unit Price", "Currency/Number (e.g., 45.50)")
 
@@ -775,6 +971,7 @@ class PurchaseInvoiceUI(QWidget):
 
             # --- Pack cleanly if validation passed ---
             row_tuple = (
+                self.product_id,
                 product, 
                 description, 
                 warehouse, 
@@ -784,11 +981,28 @@ class PurchaseInvoiceUI(QWidget):
                 amount, 
                 disc_pct, 
                 discount, 
-                net_amount
+                net_amount,
             )
-            data_range.append(row_tuple)
 
-        print(data_range)
+            # data_range.append(row_tuple)
+
+            item_dict = {
+                "product_id": self.product_id,
+                "description": description,
+                "warehouse": warehouse,
+                "quantity": qty,
+                "unit": unit,
+                "unit_price": unit_price,
+                "amount": amount,
+                "discount_percentage": disc_pct,
+                "vat_percentage": 0.00,
+                "discount": amount,
+                "net_amount": net_amount
+            }
+            items_range.append(item_dict)
+
+        # print(items_range)
+        self.save_or_update_invoice_transaction(form_payload,items_range)
 
 
     # ===== ADD ROW =====
@@ -798,9 +1012,9 @@ class PurchaseInvoiceUI(QWidget):
         # 🔍 QLineEdit with dropdown
         self.product_input = QLineEdit()
         self.product_input.setPlaceholderText("Search product...")
-        product_dict = {row[2]: f"{row[1]} - {row[2]}" for row in self.product_data}
-        # print(product_dict)
-        items = list(product_dict.values())
+        self.product_dict = {row[0]: f"{row[1]} - {row[2]}" for row in self.product_data}
+        print(self.product_dict)
+        items = list(self.product_dict.values())
         completer = QCompleter(items)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
@@ -858,15 +1072,6 @@ class PurchaseInvoiceUI(QWidget):
             self.add_row()
 
     # ===== HANDLE CHANGE (FIXED) =====
-    def handle_item_change(self, item):
-        row = item.row()
-        col = item.column()
-
-
-        if col in [0, 3, 5, 6, 8, 9]:
-            pass
-        print("Hiiii")
-
     def handle_column_selection_change(
         self,
         current_row,
@@ -1000,13 +1205,21 @@ class PurchaseInvoiceUI(QWidget):
             self.txt_total.setText(f"{grand_total:,.2f}")
     # ===== PRODUCT SELECT =====
     def product_selected(self, row, name):
-        if name not in self.products:
-            return
-        price = self.products[name]
+        product_code = name.split("-")[0].strip()
+    
+        # Reverse lookup: Find the dictionary key (ID) matching the typed text value
+        self.product_id = None
+        for key, value in self.product_dict.items():
+            if value.lower() == name.lower(): # Case-insensitive match
+                self.product_id = key
+                break
+                
+        if self.product_id is not None:
+            print(f"{self.product_id}")
+            # Proceed with your logic using self.product_id...
+        else:
+            print(f"Product 'Nothing' does not exist in dictionary.")
 
-        self.table.blockSignals(True)
-        self.table.setItem(row, 5, QTableWidgetItem(str(price)))
-        self.table.blockSignals(False)
 
         # self.calculate_row(row)
     # ===== CALCULATE =====
@@ -1146,11 +1359,11 @@ class ProductFormUI(QWidget):
         super().__init__()
 
         self.setWindowTitle("Product Form")
-        self.resize(950, 650)
+        self.resize(60, 650)
 
         self.setStyleSheet("""
             QWidget {
-                background-color: #f5f5f5;
+                background-color: #eee;
                 font-family: Segoe UI;
                 font-size: 14px;
             }
@@ -1216,6 +1429,8 @@ class ProductFormUI(QWidget):
         self.cursor = self.conn.cursor()
 
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(230, 0, 230, 0)
+        main_layout.setSpacing(0)
 
         # =========================
         # TOP ROW
@@ -1228,10 +1443,10 @@ class ProductFormUI(QWidget):
         self.main_tab = QWidget()
 
         # Other Tabs
-        self.tabs.addTab(self.main_tab, "Main Information")
-        self.tabs.addTab(QWidget(), "Additional Info")
-        self.tabs.addTab(QWidget(), "Additional Fields")
-        self.tabs.addTab(QWidget(), "Related")
+        self.tabs.addTab(self.main_tab, "...")
+        # self.tabs.addTab(QWidget(), "Additional Info")
+        # self.tabs.addTab(QWidget(), "Additional Fields")
+        # self.tabs.addTab(QWidget(), "Related")
 
         top_layout.addWidget(self.tabs)
 
@@ -1334,10 +1549,10 @@ class ProductFormUI(QWidget):
 
 
         #====== save in database=======
-        def add_purchaseinvoiceitems(self, data):
+        def add_invoiceitems(self, data):
             self.cursor.execute("""
             INSERT INTO purchaseinvoiceitems(
-                purchaseinvoice_id, product_id, description, warehouse,
+                purchaseinvoice_id, self.product_id, description, warehouse,
                 quantity, unit, unit_price, discount_percentage, vat_percentage,
                 amount, discount, net_amount
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -1401,7 +1616,7 @@ class SupplierForm(QWidget):
         super().__init__()
 
         self.setWindowTitle("Supplier Form")
-        self.resize(1400, 650)
+        self.resize(200, 650)
         self.setStyleSheet("background:#efefef;")
         self.conn = sqlite3.connect("wizardcloud_erp.db")
         self.cursor = self.conn.cursor()
@@ -1412,7 +1627,7 @@ class SupplierForm(QWidget):
         # ================= MAIN LAYOUT =================
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(15)
+        main_layout.setSpacing(5)
 
         # ======================================================
         # LEFT SIDE
@@ -1426,7 +1641,7 @@ class SupplierForm(QWidget):
         top_bar = QHBoxLayout()
 
         title = QLabel("Main Information")
-        title.setFixedHeight(42)
+        title.setFixedHeight(35)
         title.setStyleSheet("""
             background:#428bca;
             color:white;
@@ -1670,7 +1885,7 @@ class SupplierForm(QWidget):
 
         # ================= SAVE BUTTON =================
         save_btn = QPushButton("SAVE")
-        save_btn.setFixedHeight(42)
+        save_btn.setFixedHeight(35)
         save_btn.setMaximumWidth(120)
         save_btn.setStyleSheet("""
             QPushButton{
@@ -1706,32 +1921,42 @@ class SupplierForm(QWidget):
         return self.cursor.lastrowid
         
     def save_data(self):
+         # 1. Compile form data while stripping trailing/leading whitespace out instantly
         data = {
-        "Name": self.name_input.text(),
-        "Code": self.code_input.text(),
-        "Category": self.category_combo.currentText(),
-        "Type": self.type_combo.currentText(),
-        "Notes": self.notes_input.toPlainText(),
-        "Place": self.place_input.text(),
-        "Address": self.address_input.toPlainText(),
-        "Mobile": self.mobile_input.text(),
-        "Phone": self.phone_input.text(),
-    }
+            "Name": self.name_input.text().strip(),
+            "Code": self.code_input.text().strip(),
+            "Category": self.category_combo.currentText().strip(),
+            "Type": self.type_combo.currentText().strip(),
+            "Notes": self.notes_input.toPlainText().strip(),
+            "Place": self.place_input.text().strip(),
+            "Address": self.address_input.toPlainText().strip(),
+            "Mobile": self.mobile_input.text().strip(),
+            "Phone": self.phone_input.text().strip(),
+        }
+
+        # 2. Extract into tuple format safely (Removed redundant str() castings)
         values = (
-        str(data["Name"]),
-        str(data["Code"]),
-        str(data["Category"]),
-        str(data["Type"]),
-        str(data["Notes"]),
-        str(data["Place"]),
-        str(data["Address"]),
-        str(data["Mobile"]),
-        str(data["Phone"])
-    )
-        print("\n===== FORM DATA =====")
-        self.add_supplier(values)
-        # for key, value in data.items():
-        #     print(f"{key}: {value}")
+            data["Name"],
+            data["Code"],
+            # If your dropdown is on a default select option, store it as None/NULL in SQL
+            None if data["Category"] == "--None--" else data["Category"],
+            None if data["Type"] == "--None--" else data["Type"],
+            data["Notes"] or None, # Normalizes completely empty text areas to NULL
+            data["Place"],
+            data["Address"],
+            data["Mobile"],
+            data["Phone"]
+        )
+
+        # 3. Form Validation Block: Prevent empty name saves before hitting the database
+        if not data["Name"] and ["Address"]:
+            
+            QMessageBox.warning(self, "Validation Error", "Supplier Name and Address is a mandatory field.")
+            return
+        else:
+            self.add_supplier(values)
+            QMessageBox.warning(self, "Data Successfully Updated")
+            return
 
 class CalendarPopup(QDialog):
     def __init__(self, parent=None):
@@ -1773,287 +1998,623 @@ class DateLineEdit(QLineEdit):
         self.calendar_popup.hide()
 
 
-class ModuleButton(QPushButton):
-    def __init__(self, icon, text):
-        super().__init__()
-
-        self.module_name = text.replace("\n", " ")
-
-        self.setFixedSize(220, 170)
-        self.setCursor(Qt.PointingHandCursor)
-
-        self.setStyleSheet("""
-            QPushButton{
-                background: transparent;
-                border:none;
-                border-radius:15px;
-            }
-
-            QPushButton:hover{
-                background: rgba(45,125,210,0.08);
-            }
-
-            QPushButton:pressed{
-                background: rgba(45,125,210,0.15);
-            }
-        """)
-
-        layout = QVBoxLayout(self)
-        layout.setAlignment(Qt.AlignCenter)
-        layout.setSpacing(12)
-
-        # ================= ICON =================
-        icon_circle = QLabel(icon)
-        icon_circle.setAlignment(Qt.AlignCenter)
-        icon_circle.setFixedSize(74, 74)
-
-        icon_circle.setStyleSheet("""
-            QLabel{
-                background:white;
-                border:1px solid #d6d6d6;
-                border-radius:37px;
-                color:#2d7dd2;
-                font-size:15px;
-                font-weight:300;
-            }
-        """)
-
-        # ================= TEXT =================
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignCenter)
-
-        label.setStyleSheet("""
-            QLabel{
-                color:#111;
-                font-size:15px;
-                font-weight:300;
-            }
-        """)
-
-        layout.addWidget(icon_circle, alignment=Qt.AlignCenter)
-        layout.addWidget(label)
-
-        # ================= CLICK EVENT =================
-        self.clicked.connect(self.open_module)
-
-    # =====================================================
-    # BUTTON CLICK FUNCTION
-    # =====================================================
-    def open_module(self):
-        if self.module_name == "Purchases":
-            self.purchase_window = PurchaseInvoiceUI()
-            self.purchase_window.show()
-        elif self.module_name == "Product":
-            self.product_window = ProductFormUI()
-            self.product_window.show()
-        elif self.module_name == "Supplier":
-            self.supplier_window = SupplierForm()
-            self.supplier_window.show()
-        else:
-            QMessageBox.information(
-            self,
-            "Module Opened",
-            "Not Found")
-
-        # Example:
-        # if self.module_name == "Accounting":
-        #     self.accounting_window = AccountingWindow()
-        #     self.accounting_window.show()
 
 
+class PurchasesTable(QWidget):
 
-class DashboardUI(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Wizard Cloud Dashboard")
-        # self.resize(1920, 1000)
-        self.setGeometry(50, 50, 1800, 700)
-        # self.setMinimumSize(1400, 850)
-        self.conn = sqlite3.connect("wizardcloud_erp.db")
-        self.cursor = self.conn.cursor()
+        self.setWindowTitle("Associates Floor Status")
+        self.resize(1100, 600)
+
+        self.current_page = 1
+        self.rows_per_page = 10
+        
 
         self.setStyleSheet("""
-            QWidget{
-                background:#f4f4f4;
+            QWidget {
+                font-family: Tahoma;
+                font-size: 13px;
+                background: #f9f9f9;
+                color:#333;
+            }
+
+            QHeaderView::section {
+                background: orange;
+                border: 1px solid #B0B0B0;
+                padding: 4px;
+                font-weight: bold;
+            }
+
+            QTableWidget {
+                gridline-color: #C0C0C0;
+                selection-background-color: #8FD3FF;
+                selection-color: black;
+            }
+
+            QLineEdit {
+                padding: 5px;
+                border: 1px solid gray;
+            }
+
+            QPushButton {
+                padding: 5px 12px;
+                min-width: 80px;
+            }
+        """)
+
+        self.conn = sqlite3.connect("wizardcloud_erp.db")
+        self.cursor = self.conn.cursor()
+        self.build_ui()
+        self.load_data()
+        self.load_page()
+
+    def build_ui(self):
+
+        main_layout = QVBoxLayout(self)
+
+        # ===========================
+        # SEARCH AREA
+        # ===========================
+
+        search_layout = QHBoxLayout()
+
+        lbl_search = QLabel("Search:")
+
+        self.txt_search = QLineEdit()
+        self.txt_search.setPlaceholderText(
+            "Search Name, Login ID, Contact, Workstation..."
+        )
+
+        self.btn_search = QPushButton("Search")
+        self.btn_clear = QPushButton("Clear")
+
+        search_layout.addWidget(lbl_search)
+        search_layout.addWidget(self.txt_search)
+        search_layout.addWidget(self.btn_search)
+        search_layout.addWidget(self.btn_clear)
+
+        main_layout.addLayout(search_layout)
+
+        # ===========================
+        # TABLE
+        # ===========================
+
+
+        self.table = QTableWidget()
+        self.table.setAlternatingRowColors(False)
+
+        headers = [
+            "#",
+            "SUPPLIER",
+            "INVOICE NUMBER",
+            "DATE",
+            "AMOUNT"
+        ]
+
+        self.table.setColumnCount(len(headers))
+        self.table.setHorizontalHeaderLabels(headers)
+
+        self.table.verticalHeader().hide()
+
+        # self.table.horizontalHeader().setStretchLastSection(True)
+
+        self.table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.Interactive
+        )
+
+        main_layout.addWidget(self.table)
+
+        # ===========================
+        # PAGINATION
+        # ===========================
+        
+
+        page_layout = QHBoxLayout()
+
+        # self.btn_first = QPushButton("<< First")
+        # self.btn_prev = QPushButton("< Previous")
+
+        self.lbl_page = QLabel("Page 1 of 1")
+        self.lbl_page.setAlignment(Qt.AlignCenter)
+
+
+        page_layout.addStretch(20)
+        page_layout.addWidget(self.lbl_page)
+        # page_layout.addStretch()
+
+        self.btn_next = QPushButton("Next >")
+        self.btn_prev = QPushButton("< Back")
+
+        page_layout.addWidget(self.btn_prev)
+        page_layout.addWidget(self.btn_next)
+
+        main_layout.addLayout(page_layout)
+
+        # ===========================
+        # STATUS BAR
+        # ===========================
+
+        self.status_label = QLabel()
+
+        self.status_label.setStyleSheet("""
+            border-top:1px solid #B0B0B0;
+            padding:5px;
+            background:#F4F4F4;
+        """)
+
+        main_layout.addWidget(self.status_label)
+
+        # ===========================
+        # EVENTS
+        # ===========================
+
+        self.txt_search.textChanged.connect(
+            self.search_records
+        )
+
+        self.btn_search.clicked.connect(
+            self.search_records
+        )
+
+        self.btn_clear.clicked.connect(
+            self.clear_search
+        )
+
+        # self.btn_first.clicked.connect(
+        #     self.first_page
+        # )
+
+        self.btn_prev.clicked.connect(
+            self.previous_page
+        )
+
+        self.btn_next.clicked.connect(
+            self.next_page
+        )
+
+    def querydatabase(self):
+
+        self.cursor.execute("""
+        SELECT invoice.invoice_number,invoice.doc_date,invoice.supplier,invoiceitems.amount
+        FROM invoice
+        INNER JOIN invoiceitems ON invoice.id = invoiceitems.invoice_id
+        
+        """),
+        return self.cursor.fetchall()
+
+    # db_data = self.querydatabase()
+    
+    
+    def load_data(self):
+               # 1. Fetch your raw database records
+        db_data = self.querydatabase()
+        # print(db_data)
+
+        # 2. Use a dictionary to group records and sum their amounts
+        # Key format: (Description/Name, ID, Date)
+        grouped_totals = {}
+        
+        for row in db_data:
+            # Match your tuple indexes: 0=ID, 1=Date, 2=Description, 3=Amount
+            item_id = row[0]
+            date = row[1]
+            description = row[2]
+            amount = row[3]
+            
+            # Combine fields into a unique key to identify duplicates
+            group_key = (description, item_id, date)
+            
+            # Add the amount to the existing total, or initialize it at 0.0
+            if group_key not in grouped_totals:
+                grouped_totals[group_key] = 0.0
+            grouped_totals[group_key] += amount
+
+        # 3. Rebuild self.data with a row counter and the correct grouped sums
+        self.data = []
+        for index, ((desc, item_id, date), total_amount) in enumerate(grouped_totals.items(), start=1):
+            self.data.append([
+                str(index),       # Serial/Row number (1, 2, 3...)
+                f"{desc}",        # Description
+                f"{item_id}",     # ID
+                f"{date}",        # Date
+                f"{total_amount}" # Correctly grouped and summed amount
+            ])
+
+        self.filtered_data = self.data[:]
+
+        self.populate_table()
+
+    def populate_table(self):
+
+        self.table.setRowCount(len(self.filtered_data))
+
+        for row, rowdata in enumerate(self.filtered_data):
+
+            for col, value in enumerate(rowdata):
+
+                item = QTableWidgetItem(value)
+
+                if col == 0:
+                    item.setTextAlignment(Qt.AlignCenter)
+
+                self.table.setItem(row, col, item)
+
+            if row % 2:
+
+                for col in range(len(rowdata)):
+
+                    item = self.table.item(row, col)
+
+                    if item:
+                        item.setBackground(
+                            QColor("#CFEFFF")
+                        )
+
+        self.table.setColumnWidth(0, 50)
+        self.table.setColumnWidth(1, 250)
+        self.table.setColumnWidth(2, 150)
+        self.table.setColumnWidth(3, 120)
+
+    def load_page(self):
+
+        total_rows = len(self.filtered_data)
+
+        total_pages = max(
+            1,
+            (total_rows + self.rows_per_page - 1)
+            // self.rows_per_page
+        )
+
+        start = (self.current_page - 1) * self.rows_per_page
+        end = start + self.rows_per_page
+
+        for row in range(self.table.rowCount()):
+
+            if start <= row < end:
+                self.table.setRowHidden(row, False)
+            else:
+                self.table.setRowHidden(row, True)
+
+        self.lbl_page.setText(
+            f"Page {self.current_page} of {total_pages}"
+        )
+
+        self.status_label.setText(
+            f"{total_rows} of {len(self.data)} Found records"
+        )
+
+    def next_page(self):
+
+        total_pages = max(
+            1,
+            (len(self.filtered_data) + self.rows_per_page - 1)
+            // self.rows_per_page
+        )
+
+        if self.current_page < total_pages:
+            self.current_page += 1
+            self.load_page()
+
+    def previous_page(self):
+
+        if self.current_page > 1:
+            self.current_page -= 1
+            self.load_page()
+
+    def first_page(self):
+
+        self.current_page = 1
+        self.load_page()
+
+    def last_page(self):
+
+        total_pages = max(
+            1,
+            (len(self.filtered_data) + self.rows_per_page - 1)
+            // self.rows_per_page
+        )
+
+        self.current_page = total_pages
+        self.load_page()
+
+    def search_records(self):
+
+        keyword = self.txt_search.text().strip().lower()
+
+        if not keyword:
+
+            self.filtered_data = self.data[:]
+
+        else:
+
+            self.filtered_data = [
+                row for row in self.data
+                if any(
+                    keyword in str(col).lower()
+                    for col in row
+                )
+            ]
+
+        self.current_page = 1
+
+        self.populate_table()
+        self.load_page()
+
+    def clear_search(self):
+
+        self.txt_search.clear()
+
+
+# =========================
+# DASHBOARD UI (MODERN)
+# =========================
+class DashboardUI(QWidget):
+    def __init__(self, open_tab_callback):
+        super().__init__()
+
+        self.open_tab = open_tab_callback
+
+        self.setWindowTitle("Wizard Cloud Dashboard")
+        self.setGeometry(0, 0, 800, 700)
+
+        self.setStyleSheet("""
+            QWidget {
+                background: #f5f7fb;
                 font-family: Segoe UI;
             }
         """)
 
+        self.conn = sqlite3.connect("wizardcloud_erp.db")
+        self.cursor = self.conn.cursor()
+
         self.build_ui()
 
+    # ================= BUILD UI =================
     def build_ui(self):
+
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(0, 0, 0, 183)
         main_layout.setSpacing(0)
 
-        # =====================================================
-        # TOP NAVBAR
-        # =====================================================
+        # ================= TOP BAR =================
         top_bar = QFrame()
-        top_bar.setFixedHeight(58)
-        top_bar2 = QFrame()
-        top_bar2.setFixedHeight(58)
-
+        top_bar.setFixedHeight(60)
         top_bar.setStyleSheet("""
-            QFrame{
-                background:orange;
-            }
-        """)
-        top_bar2.setStyleSheet("""
-            QFrame{
-                background:#333;
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 orange, stop:1 orange);
             }
         """)
 
         top_layout = QHBoxLayout(top_bar)
-        top_layout.setContentsMargins(18, 0, 18, 0)
-        top_layout.setSpacing(18)
+        top_layout.setContentsMargins(0, 0, 0, 0)
 
-        # ================= MENU =================
-        menu = QLabel("☰")
-        menu.setStyleSheet("""
-            color:white;
-            font-size:15px;
-            font-weight:300;
-        """)
-
-        # ================= LOGO =================
-        logo = QLabel("WIZARD\nCLOUD")
-        logo.setAlignment(Qt.AlignCenter)
-
+        logo = QLabel("WIZARD CLOUD")
         logo.setStyleSheet("""
             color:white;
-            font-size:15px;
-            font-weight:300;
+            font-size:16px;
+            font-weight:bold;
+            letter-spacing:2px;
         """)
 
-        # ================= USER =================
-        user = QLabel("JOSIAH. agvision.")
-        user.setStyleSheet("""
-            color:white;
-            font-size:15px;
-            font-weight:300;
-        """)
+        user = QLabel("JOSIAH | ERP SYSTEM")
+        user.setStyleSheet("color:white; font-size:13px;")
 
-        # =====================================================
-        # TOP ICON BUTTONS
-        # =====================================================
-        def top_icon(text):
+        def icon_btn(text):
             btn = QPushButton(text)
-            btn.setFixedSize(38, 38)
+            btn.setFixedSize(35, 35)
+            btn.setCursor(Qt.PointingHandCursor)
 
             btn.setStyleSheet("""
-                QPushButton{
-                    background:#1668c8;
-                    border:none;
-                    border-radius:19px;
-                    color:white;
-                    font-size:15px;
-                    font-weight:300;
+                QPushButton {
+                    background: rgba(255,255,255,0.08);
+                    color: white;
+                    border-radius: 21px;
+                    font-size: 14px;
                 }
-
-                QPushButton:hover{
-                    background:#0f5bb7;
+                QPushButton:hover {
+                    background: rgba(255,255,255,0.2);
                 }
             """)
-
             return btn
 
-        cart = top_icon("🛒")
-        bell = top_icon("🔔")
-        like = top_icon("👍")
-        lang = top_icon("En")
-        plus = top_icon("➕")
-        profile = top_icon("👤")
+        cart = icon_btn("🛒")
+        bell = icon_btn("🔔")
+        user_icon = icon_btn("👤")
 
-        # ================= TOP BUTTON CLICKS =================
         cart.clicked.connect(lambda: self.top_clicked("Cart"))
         bell.clicked.connect(lambda: self.top_clicked("Notifications"))
-        like.clicked.connect(lambda: self.top_clicked("Likes"))
-        lang.clicked.connect(lambda: self.top_clicked("Language"))
-        plus.clicked.connect(lambda: self.top_clicked("Add"))
-        profile.clicked.connect(lambda: self.top_clicked("Profile"))
-
-        top_layout.addWidget(menu)
-        top_layout.addStretch(1)
+        user_icon.clicked.connect(lambda: self.top_clicked("Profile"))
 
         top_layout.addWidget(logo)
-
-        top_layout.addStretch(2)
-
+        top_layout.addStretch()
         top_layout.addWidget(user)
-        top_layout.addSpacing(20)
-
+        top_layout.addSpacing(10)
         top_layout.addWidget(cart)
         top_layout.addWidget(bell)
-        top_layout.addWidget(like)
-        top_layout.addWidget(lang)
-        top_layout.addWidget(plus)
-        top_layout.addWidget(profile)
+        top_layout.addWidget(user_icon)
 
-        # =====================================================
-        # BODY
-        # =====================================================
-        body = QWidget()
+        # ================= MODULE MAP =================
+        self.modules = {
+            "Product": ProductFormUI,
+            "Supplier": SupplierForm,
+            "Purchases": InvoiceUI,
+            "Purchase_List":PurchasesTable
+        }
 
-        body_layout = QVBoxLayout(body)
-        body_layout.setAlignment(Qt.AlignTop | Qt.AlignHCenter)
-
+        # ================= GRID =================
         grid = QGridLayout()
-        grid.setHorizontalSpacing(70)
-        grid.setVerticalSpacing(42)
+        grid.setSpacing(20)
+        grid.setContentsMargins(40, 40, 40, 40)
 
         modules = [
-            ("🧮", "Accounting"),
-            ("👨‍💼", "Product"),
-            ("📈", "Sales"),
-
-            ("🏦", "Supplier"),
             ("🛒", "Purchases"),
+            ("👨‍💼", "Product"),
+            ("🏦", "Supplier"),
+            ("📈", "Purchase_List"),
+            ("📈", "Sales"),
             ("🧾", "Reports"),
-
             ("💰", "Fixed Assets"),
-            ("🏠", "Warehouse\nManagement"),
-            ("👨‍💼", "Payroll Nigeria"),
-
+            ("🧮", "Accounting"),
+            ("🏠", "Warehouse"),
             ("📋", "Project"),
         ]
 
-        row = 0
-        col = 0
+        row = col = 0
 
         for icon, name in modules:
-            card = ModuleButton(icon, name)
 
-            grid.addWidget(card, row, col)
+            btn = QPushButton(f"{icon}\n{name}")
+            btn.setFixedSize(170, 110)
+
+            btn.setStyleSheet("""
+                QPushButton {
+                    background: white;
+                    color: #111827;
+                    border-radius: 14px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border: 1px solid #e5e7eb;
+                }
+                QPushButton:hover {
+                    background: #3b82f6;
+                    color: white;
+                    border: none;
+                }
+            """)
+
+            btn.setCursor(Qt.PointingHandCursor)
+
+            # open tab via callback
+            btn.clicked.connect(
+                lambda checked, n=name: self.open_tab(n)
+            )
+
+            grid.addWidget(btn, row, col)
 
             col += 1
-
-            if col > 2:
+            if col == 4:
                 col = 0
                 row += 1
 
-        body_layout.addSpacing(42)
-        body_layout.addLayout(grid)
-        body_layout.addStretch()
-
-        # =====================================================
-        # MAIN
-        # =====================================================
+        # ================= ADD UI =================
         main_layout.addWidget(top_bar)
-        main_layout.addWidget(top_bar2)
-        main_layout.addWidget(body)
+        main_layout.addLayout(grid)
 
-    # =====================================================
-    # TOP ICON CLICK
-    # =====================================================
+    # ================= TOP CLICK =================
     def top_clicked(self, name):
-        QMessageBox.information(
-            self,
-            "Top Menu",
-            f"{name} Clicked"
-        )
+        QMessageBox.information(self, "Top Menu", f"{name} Clicked")
+
+
+# =========================
+# MAIN APP TEST
+# =========================
+class MainWindowUI(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("ERP Main")
+        # self.resize(1200, 700)
+
+        self.tabs = QTabWidget()
+        self.tabs.setTabsClosable(True)
+        self.tabs.tabCloseRequested.connect(self.close_tab)
+        self.setStyleSheet("""
+            QTabWidget {
+                border: none;
+                margin: 0px;
+                padding: 0px;
+                background: #202124;
+            }
+
+            QTabWidget::pane {
+                border: none;
+                margin: 0px;
+                padding: 0px;
+                background: #202124;
+            }
+
+            QTabBar::tab {
+                background: #2d2d30;
+                color: white;
+                height: 25px;
+                min-width: 130px;
+                padding: 5px 15px;
+                margin-right: 1px;
+                border-top-right-radius: 8px;
+            }
+
+            QTabBar::tab:selected {
+                background: #0078D7;
+            }
+
+            QTabBar::tab:hover {
+                background: #3b3b3b;
+            }
+
+            QPushButton {
+                background: transparent;
+                color: white;
+                border: none;
+                font-size: 20px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background: #3a3a3a;
+                border-radius: 4px;
+            }
+
+           
+        """)
+        self.open_tabs = {}
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        self.dashboard = DashboardUI(self.open_tab)
+
+        self.tabs.addTab(self.dashboard, "Dashboard")
+
+        layout.addWidget(self.tabs)
+
+    def open_tab(self, name):
+
+        if name in self.open_tabs:
+            self.tabs.setCurrentWidget(self.open_tabs[name])
+            return
+
+        if name not in self.dashboard.modules:
+            QMessageBox.information(self, "Module", "Not Found")
+            return
+
+        page = self.dashboard.modules[name]()
+
+        self.tabs.addTab(page, name)
+        self.tabs.setCurrentWidget(page)
+
+        self.open_tabs[name] = page
+
+    def close_tab(self, index):
+
+        widget = self.tabs.widget(index)
+        name = self.tabs.tabText(index)
+
+        # prevent closing dashboard
+        if name == "Dashboard":
+            return
+
+        self.tabs.removeTab(index)
+
+        if name in self.open_tabs:
+            del self.open_tabs[name]
+
+        widget.deleteLater()
+
+
 
 
 if __name__ == "__main__":
@@ -2069,7 +2630,7 @@ if __name__ == "__main__":
     # Fusion is highly customizable via Qt Style Sheets (QSS)
     app.setStyle('Fusion')
 
-    window = PurchaseInvoiceUI()
-    window.show()
+    window = MainWindowUI()
+    window.showMaximized()
 
     sys.exit(app.exec_())
