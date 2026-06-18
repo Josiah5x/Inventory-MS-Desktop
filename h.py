@@ -1,29 +1,53 @@
-from PyQt5.QtWidgets import QApplication, QComboBox
+import sys
+from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QTableWidget, QTableWidgetItem, QAbstractItemView
 
-# Your data set of tuples
-data_set = {
-    (1, 'Gomak Technical', '1234', 'Spare Parts Supplier', 'Local', '', 'Abuja', 'Wuse Zone 2', '090584786328', '070556853255'), 
-    (2, 'Ceejay Electrical', '1234', 'General Supplier', 'International', '', 'Abuja', 'Wuse Zone 2', '090584786328', '070556853255')
-}
+class FlatTableApp(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.init_ui()
+        
+    def init_ui(self):
+        self.setWindowTitle("Minimalist Form Design")
+        self.resize(380, 200)
+        
+        layout = QVBoxLayout()
+        layout.setContentsMargins(10, 10, 10, 10)
+        
+        # Build a 3-row, 2-column minimalist table
+        self.table_widget = QTableWidget(3, 2)
+        
+        # --- Apply the LineEdit styling configurations ---
+        self.table_widget.horizontalHeader().setVisible(False)
+        self.table_widget.verticalHeader().setVisible(False)
+        self.table_widget.setShowGrid(False)
+        self.table_widget.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table_widget.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.table_widget.horizontalHeader().setStretchLastSection(True)
+        
+        self.table_widget.setStyleSheet("""
+            QTableWidget {
+                background-color: white;
+                border: 1px solid #BDC3C7;
+                border-radius: 4px;
+            }
+        """)
+        
+        # Populate with mockup invoice item details
+        items = [
+            ("PU-2026-1422", "Warehouse Alpha"),
+            ("PU-2026-1423", "Warehouse Beta"),
+            ("PU-2026-1424", "Main Showroom")
+        ]
+        
+        for row, (inv, wh) in enumerate(items):
+            self.table_widget.setItem(row, 0, QTableWidgetItem(inv))
+            self.table_widget.setItem(row, 1, QTableWidgetItem(wh))
+            
+        layout.addWidget(self.table_widget)
+        self.setLayout(layout)
+        self.show()
 
-def on_selection_changed():
-    # Prints the unique ID (e.g., 1 or 2)
-    selected_id = combo.currentData()
-    print(f"Selected Key/ID: {selected_id}")
-
-app = QApplication([])
-combo = QComboBox()
-
-# Loop through the set of tuples
-for row in data_set:
-    company_id = row[0]    # Index 0: 1, 2
-    company_name = row[1]  # Index 1: 'Gomak Technical', 'Ceejay Electrical'
-    
-    # Display the name, store the ID
-    combo.addItem(company_name, company_id)
-
-# Connect the signal to print the ID on selection
-combo.currentIndexChanged.connect(on_selection_changed)
-
-combo.show()
-app.exec()
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    ex = FlatTableApp()
+    sys.exit(app.exec_())
