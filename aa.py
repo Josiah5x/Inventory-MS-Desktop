@@ -1,135 +1,100 @@
 import sys
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import (
-    QApplication,
-    QWidget,
-    QVBoxLayout,
-    QLabel,
-    QPushButton,
-    QTabWidget
-)
+from PyQt5.QtWidgets import *
 
-
-class BrowserTabs(QTabWidget):
+class DateLineEdit(QLineEdit):
     def __init__(self):
         super().__init__()
+        self.setPlaceholderText("DD/MM/YYYY")
 
-        self.setDocumentMode(True)
-        self.setMovable(True)
-        self.setTabsClosable(True)
-        self.tabCloseRequested.connect(self.close_tab)
-
-        # Add (+) button aligned with tabs
-        self.btn_add = QPushButton("+")
-        self.btn_add.setFixedSize(28, 28)
-        self.btn_add.clicked.connect(self.create_new_tab)
-
-        self.setCornerWidget(self.btn_add, Qt.TopRightCorner)
-
-        self.setStyleSheet("""
-            QTabWidget {
-                border: none;
-                margin: 0px;
-                padding: 0px;
-                background: #202124;
-            }
-
-            QTabWidget::pane {
-                border: none;
-                margin: 0px;
-                padding: 0px;
-                background: #202124;
-            }
-
-            QTabBar::tab {
-                background: #2d2d30;
-                color: white;
-                height: 34px;
-                min-width: 130px;
-                padding: 5px 15px;
-                margin-right: 1px;
-                border-top-left-radius: 8px;
-                border-top-right-radius: 8px;
-            }
-
-            QTabBar::tab:selected {
-                background: #0078D7;
-            }
-
-            QTabBar::tab:hover {
-                background: #3b3b3b;
-            }
-
-            QPushButton {
-                background: transparent;
-                color: white;
-                border: none;
-                font-size: 20px;
-                font-weight: bold;
-            }
-
-            QPushButton:hover {
-                background: #3a3a3a;
-                border-radius: 4px;
-            }
-
-            QWidget {
-                background: #202124;
-                color: white;
-            }
-        """)
-
-        # Default tabs
-        self.add_tab("Dashboard")
-        self.add_tab("Products")
-        self.add_tab("Customers")
-
-    def add_tab(self, title):
-        page = QWidget()
-
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(20, 20, 20, 20)
-
-        label = QLabel(title)
-        label.setAlignment(Qt.AlignCenter)
-        label.setFont(QFont("Segoe UI", 20))
-
-        layout.addWidget(label)
-
-        self.addTab(page, title)
-
-    def create_new_tab(self):
-        count = self.count() + 1
-        self.add_tab(f"Tab {count}")
-        self.setCurrentIndex(self.count() - 1)
-
-    def close_tab(self, index):
-        if self.count() > 1:
-            self.removeTab(index)
-
-
-class MainWindow(QWidget):
+class InvoiceUI(QWidget):
     def __init__(self):
         super().__init__()
+        self.current_year = "2026"
+        self.setWindowTitle("Responsive InvoiceUI")
+        self.resize(1400, 900)
+        self.build_ui()
 
-        self.setWindowTitle("Modern Browser Tabs")
-        self.resize(1600, 900)
+    def build_ui(self):
+        root = QVBoxLayout(self)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
+        tabs = QTabWidget()
+        invoice_tab = QWidget()
+        tabs.addTab(invoice_tab, "Invoice")
+        tabs.addTab(QWidget(), "Additional Info")
+        root.addWidget(tabs)
 
-        self.tabs = BrowserTabs()
-        layout.addWidget(self.tabs)
+        content_layout = QVBoxLayout(invoice_tab)
 
+        frame1 = QFrame()
+        frame_layout = QHBoxLayout(frame1)
+        frame_layout.setContentsMargins(10,10,10,10)
+
+        # Left
+        left = QWidget()
+        left_layout = QFormLayout(left)
+
+        invoice_box = QWidget()
+        invoice_row = QHBoxLayout(invoice_box)
+        self.invoice_code = QLineEdit("PU")
+        self.invoice_year = QLineEdit(self.current_year)
+        self.invoice_number = QLineEdit()
+        invoice_row.addWidget(self.invoice_code)
+        invoice_row.addWidget(self.invoice_year)
+        invoice_row.addWidget(self.invoice_number)
+
+        self.doc_date = DateLineEdit()
+        self.supplier = QComboBox()
+        self.supplier.addItem("--None--")
+        self.project = QLineEdit()
+        self.address = QTextEdit()
+
+        left_layout.addRow("Invoice", invoice_box)
+        left_layout.addRow("Date *", self.doc_date)
+        left_layout.addRow("Supplier *", self.supplier)
+        left_layout.addRow("Address *", self.address)
+        left_layout.addRow("Project", self.project)
+
+        # Middle
+        middle = QWidget()
+        middle_layout = QFormLayout(middle)
+
+        self.supplier_invoice = QLineEdit()
+        self.currency = QComboBox()
+        self.currency.addItems(["--None--","NGN","USD","EUR"])
+        self.credits_fercility = QComboBox()
+        self.credits_fercility.addItems(["--None--","CASH","CREDIT","30 Days"])
+
+        middle_layout.addRow("Supplier Invoice", self.supplier_invoice)
+        middle_layout.addRow("Currency *", self.currency)
+        middle_layout.addRow("Credit Facility *", self.credits_fercility)
+
+        # Summary
+        summary = QFrame()
+        summary.setStyleSheet("QFrame{background:#dfeaf4;border-radius:10px;}")
+        summary_layout = QVBoxLayout(summary)
+
+        summary_layout.addWidget(QLabel("Amount: 0.00"))
+        summary_layout.addWidget(QLabel("Discount"))
+        self.discount_input = QLineEdit("0.00")
+        summary_layout.addWidget(self.discount_input)
+        summary_layout.addWidget(QLabel("VAT"))
+        summary_layout.addWidget(QLabel("NGN 0.00"))
+        summary_layout.addWidget(QLabel("Unpaid 0.00"))
+
+        frame_layout.addWidget(left, 5)
+        frame_layout.addWidget(middle, 3)
+        frame_layout.addWidget(summary, 2)
+
+        content_layout.addWidget(frame1)
+
+        self.table = QTableWidget(10, 11)
+        self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        content_layout.addWidget(self.table)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-
-    app.setStyle("Fusion")
-
-    window = MainWindow()
-    window.showMaximized()
-
+    w = InvoiceUI()
+    w.show()
     sys.exit(app.exec_())
