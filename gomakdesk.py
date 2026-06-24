@@ -40,25 +40,28 @@ class InvoiceUI(QWidget):
 
         self.setStyleSheet("""
             QWidget{
-                background:#f3f3f3;
+                background:#eee;
                 font-family: Roboto;
                 font-size:15px;
             }
 
             QLabel{
                 color:#111;
-                font-weight:300;
+                font-weight:900;
+                font-size: 15px;
+                           
             }
 
             QLineEdit,QComboBox,QTextEdit{
                 background:#ffffff;
                 border:1px solid #cfcfcf;
                 color:#333;
+                height: 42px;
                 font-size:15px;
             }
 
             QLineEdit:focus,QComboBox:focus,QTextEdit:focus{
-                border:2px solid #2d7dd2;
+                border:2px solid #2d7dd2;font-size:15px;
             }
 
             QPushButton{
@@ -118,6 +121,7 @@ class InvoiceUI(QWidget):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
+        
 
         # ================= TOP BLUE BAR =================
         top_bar = QFrame()
@@ -224,6 +228,10 @@ class InvoiceUI(QWidget):
 
         # ================= TABS =================
         tabs = QTabWidget()
+        tabs.setSizePolicy(
+        QSizePolicy.Expanding,
+        QSizePolicy.Expanding
+        )
         tabs.setDocumentMode(True)
 
         invoice_tab = QWidget()
@@ -235,270 +243,89 @@ class InvoiceUI(QWidget):
         tabs.setStyleSheet("QTabBar::tab { height: 10px;}")
         
         # ================= MAIN CONTENT =================
+        root = QVBoxLayout(self)
+
+        tabs = QTabWidget()
+        invoice_tab = QWidget()
+        tabs.addTab(invoice_tab, "Invoice")
+        tabs.addTab(QWidget(), "Additional Info")
+        root.addWidget(tabs)
+
         content_layout = QVBoxLayout(invoice_tab)
-        content_layout.setContentsMargins(0, 0, 0, 50)
 
-        self.top_content = QHBoxLayout()
-        self.top_content.setSpacing(0)
-        
+        frame1 = QFrame()
+        frame_layout = QHBoxLayout(frame1)
+        frame_layout.setContentsMargins(10,10,10,10)
 
-        # ================= LEFT FORM =================
-        frame1 = QFrame(self)
-        frame1.setGeometry(QtCore.QRect(30, -10, 1011, 251))
-        # frame1.setFrameShape(QtWidgets.QFrame.StyledPanel)
-        # frame1.setFrameShadow(QtWidgets.QFrame.Raised)
-        frame1.setObjectName("frame1")
+        # Left
+        left = QWidget()
+        left_layout = QFormLayout(left)
 
-        self.verticalLayoutWidget = QtWidgets.QWidget(frame1)
-        self.verticalLayoutWidget.setGeometry(QtCore.QRect(10, 10, 491, 235))
-        self.verticalLayoutWidget.setObjectName("verticalLayoutWidget")
-        
-        # --- Create Master Vertical Layout ---
-        main_vbox_1 = QVBoxLayout(self.verticalLayoutWidget)
-        main_vbox_1.setContentsMargins(0, 0, 0, 0)
-
-        # 1. Invoice Row
-        invoice_row = QHBoxLayout()
-        invoice_label = QLabel("Invoice")
-        invoice_label.setFixedWidth(80) # Lock label width so inputs line up perfectly
-        
+        invoice_box = QWidget()
+        invoice_row = QHBoxLayout(invoice_box)
         self.invoice_code = QLineEdit("PU")
         self.invoice_year = QLineEdit(self.current_year)
         self.invoice_number = QLineEdit()
+        invoice_row.addWidget(self.invoice_code)
+        invoice_row.addWidget(self.invoice_year)
+        invoice_row.addWidget(self.invoice_number)
 
-        self.invoice_code.setFixedHeight(35)
-        self.invoice_year.setFixedHeight(35)
-        self.invoice_number.setFixedHeight(35)
-        
-        self.invoice_code.setFixedWidth(122)
-        self.invoice_year.setFixedWidth(122)
-        self.invoice_number.setFixedWidth(120) # 380 total minus fields and 6px gaps
-
-        invoice_sub_layout = QHBoxLayout()
-        # invoice_sub_layout.setSpacing(6)
-        invoice_sub_layout.addWidget(self.invoice_code)
-        invoice_sub_layout.addWidget(self.invoice_year)
-        invoice_sub_layout.addWidget(self.invoice_number)
-
-        invoice_row.addWidget(invoice_label)
-        invoice_row.addLayout(invoice_sub_layout)
-
-        invoice_row.addStretch(1) # Pushes everything smoothly to the left
-        main_vbox_1.addLayout(invoice_row)
-
-        # 2. Date Row
-        date_row = QHBoxLayout()
-        date_label = QLabel("Date *")
-        date_label.setFixedWidth(80)
-        
         self.doc_date = DateLineEdit()
-        self.doc_date.setFixedHeight(35)
-        self.doc_date.setFixedWidth(380)
-
-        date_row.addWidget(date_label)
-        date_row.addWidget(self.doc_date)
-        date_row.addStretch(1)
-        main_vbox_1.addLayout(date_row)
-
-        # 3. Supplier Row
-        supplier_row = QHBoxLayout()
-        supplier_label = QLabel("Supplier *")
-        supplier_label.setFixedWidth(80)
-        
         self.supplier = QComboBox()
-        # self.supplier.addItems(self.NONE_OPTION)
-        self.supplier.blockSignals(True)
-        self.supplier.addItem("--None--", None)
-        self.supplier.setFixedHeight(35)
-        self.supplier.setFixedWidth(380)
-
-        supplier_row.addWidget(supplier_label)
-        supplier_row.addWidget(self.supplier)
-        supplier_row.addStretch(1)
-        main_vbox_1.addLayout(supplier_row)
-
-        # 4. Address Row
-        address_row = QHBoxLayout()
-        address_label = QLabel("Address *")
-        address_label.setFixedWidth(80)
-        
-        self.address = QTextEdit()
-        self.address.setText("--Non--")
-        self.address.setFixedHeight(60)
-        self.address.setFixedWidth(380)
-
-        address_row.addWidget(address_label)
-        address_row.addWidget(self.address)
-        address_row.addStretch(1)
-        main_vbox_1.addLayout(address_row)
-
-        # 5. Project Row
-        project_row = QHBoxLayout()
-        project_label = QLabel("Project")
-        project_label.setFixedWidth(80)
-        
+        self.supplier.addItem("--None--")
         self.project = QLineEdit()
-        self.project.setFixedHeight(35)
-        self.project.setFixedWidth(380)
+        self.address = QTextEdit()
+        self.address.setMinimumHeight(100)
+        self.address.setMaximumHeight(150)
+        self.address.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Preferred
+        )
 
-        project_row.addWidget(project_label)
-        project_row.addWidget(self.project)
-        project_row.addStretch(1)
-        main_vbox_1.addLayout(project_row)
-        
-        
-        # ////////////////////////////////////////////////////////////////////
-        self.verticalLayoutWidget_2 = QtWidgets.QWidget(frame1)
-        self.verticalLayoutWidget_2.setGeometry(QtCore.QRect(520, 50, 491, 235))
-        self.verticalLayoutWidget_2.setObjectName("verticalLayoutWidget_2")
+        left_layout.addRow("Invoice", invoice_box)
+        left_layout.addRow("Date *", self.doc_date)
+        left_layout.addRow("Supplier *", self.supplier)
+        left_layout.addRow("Address *", self.address)
+        left_layout.addRow("Project", self.project)
 
-        main_vbox_2 = QVBoxLayout(self.verticalLayoutWidget_2)
-        main_vbox_2.setContentsMargins(0, 0, 0, 100)
-        
-        # Consistent label width for perfect form alignment
-        LABEL_WIDTH = 120
-        INPUT_WIDTH = 210
-        INPUT_HEIGHT = 35
-        self.NONE_OPTION = ["--None--"]
-
-        # 1. Supplier Invoice Row
-        supplier_invoice_row = QHBoxLayout()
-        supplier_invoice_label = QLabel("Supplier Invoice")
-        supplier_invoice_label.setFixedWidth(LABEL_WIDTH)
+        # Middle
+        middle = QWidget()
+        middle_layout = QFormLayout(middle)
 
         self.supplier_invoice = QLineEdit()
-        self.supplier_invoice.setFixedHeight(INPUT_HEIGHT)
-        self.supplier_invoice.setFixedWidth(INPUT_WIDTH)
-
-        supplier_invoice_row.addWidget(supplier_invoice_label)
-        supplier_invoice_row.addWidget(self.supplier_invoice)
-        supplier_invoice_row.addStretch(0)  # Added stretch to match other rows
-        main_vbox_2.addLayout(supplier_invoice_row)
-
-        # 2. Currency Row
-        currency_row = QHBoxLayout()
-        currency_label = QLabel("Currency *")
-        currency_label.setFixedWidth(LABEL_WIDTH)  # FIXED: Target correct variable & use consistent width
-
         self.currency = QComboBox()
-        self.currency.addItems(self.NONE_OPTION + ["NGN", "USD", "EUR"])
-        self.currency.setFixedHeight(INPUT_HEIGHT)
-        self.currency.setFixedWidth(INPUT_WIDTH)
-
-        currency_row.addWidget(currency_label)
-        currency_row.addWidget(self.currency)
-        currency_row.addStretch(0)
-        main_vbox_2.addLayout(currency_row)
-
-        # 3. Credit Facility Row
-        credits_fercility_row = QHBoxLayout()
-        credits_fercility_label = QLabel("Credit Facility *")
-        credits_fercility_label.setFixedWidth(LABEL_WIDTH)  # FIXED: Use consistent width
-        
+        self.currency.addItems(["--None--","NGN","USD","EUR"])
         self.credits_fercility = QComboBox()
-        self.credits_fercility.addItems(self.NONE_OPTION + ["CREDIT", "CASH", "30 Days"])
-        self.credits_fercility.setFixedHeight(INPUT_HEIGHT)
-        self.credits_fercility.setFixedWidth(INPUT_WIDTH)
-        
-        credits_fercility_row.addWidget(credits_fercility_label)
-        credits_fercility_row.addWidget(self.credits_fercility)
-        credits_fercility_row.addStretch(1)
-        main_vbox_2.addLayout(credits_fercility_row)
+        self.credits_fercility.addItems(["--None--","CASH","CREDIT","30 Days"])
 
-     
- # ================= SUMMARY PANEL =================
- # ////////////////////////////////////////////////////////////////////
-        self.verticalLayoutWidget_3 = QtWidgets.QWidget(frame1)
-        self.verticalLayoutWidget_3.setGeometry(QtCore.QRect(900, 5, 491, 235))
-        self.verticalLayoutWidget_3.setObjectName("verticalLayoutWidget_3")
+        middle_layout.addRow("Supplier Invoice", self.supplier_invoice)
+        middle_layout.addRow("Currency *", self.currency)
+        middle_layout.addRow("Credit Facility *", self.credits_fercility)
 
-        main_vbox_3 = QVBoxLayout(self.verticalLayoutWidget_3)
-        main_vbox_3.setContentsMargins(0, 0, 60, 0)
-
+        # Summary
         summary = QFrame()
-        # Cleaned up borders: Explicit border constraints protect inner elements from inheriting container outlines
-        summary.setStyleSheet("""
-            QFrame {
-                background: #dfeaf4;
-                border-radius: 10px;
-                border: none;
-            }
-        """)
+        summary.setMinimumHeight(450)
+        # summary.setMaximumHeight(300)
+        summary.setStyleSheet("QFrame{background:#dfeaf4;border-radius:10px; font-size: 20px;font-weight: 300;}")
+        summary_layout = QVBoxLayout(summary)
+        summary_layout.setAlignment(Qt.AlignTop)
+        summary_layout.setContentsMargins(15, 15, 15, 15)  # top margin = 0
+        summary_layout.setSpacing(20)
+        summary_layout.addWidget(summary, alignment=Qt.AlignTop)
 
-        # Add padding inside the summary card so text does not clip against the round edges
-        self.summary_layout = QVBoxLayout(summary)
-        self.summary_layout.setContentsMargins(15, 15, 50, 15)
-
-        self.amount_top = QLabel("Amount: 0.00")
-        self.amount_top.setStyleSheet("font-size:20px; font-weight:600; background:transparent;")
-
-        self.discount_label = QLabel("Discount")
-        self.discount_label.setStyleSheet("font-size:15px; font-weight:600; background:transparent;")
-
-        # Style sheet override ensures input fields look clean inside colored background cards
+        summary_layout.addWidget(QLabel("Amount: 0.00"))
+        summary_layout.addWidget(QLabel("Discount"))
         self.discount_input = QLineEdit("0.00")
-        self.discount_input.setFixedHeight(35)
-        self.discount_input.setFixedWidth(205)
-        self.discount_input.setStyleSheet("""
-            QLineEdit { 
-                background: white; 
-                border: 1px solid #b0c4de; 
-                border-radius: 5px; 
-                padding-left: 5px; 
-            }
-        """)
+        summary_layout.addWidget(self.discount_input)
+        summary_layout.addWidget(QLabel("VAT"))
+        summary_layout.addWidget(QLabel("NGN 0.00"))
+        summary_layout.addWidget(QLabel("Unpaid 0.00"))
 
-        self.vat_label = QLabel("VAT")
-        self.vat_label.setStyleSheet("font-size:15px; font-weight:600; background:transparent;")
+        frame_layout.addWidget(left, 3)
+        frame_layout.addWidget(middle, 3)
+        frame_layout.addWidget(summary, 3)
 
-        self.line = QFrame()
-        self.line.setFrameShape(QFrame.HLine)
-        # Fixed: Explicit height constraints ensure horizontal rule line dividers draw correctly
-        self.line.setFrameShadow(QFrame.Sunken)
-        self.line.setStyleSheet("background: #ffcccc; max-height: 1px; min-height: 1px;")
-
-        # FIXED: Created a horizontal layout box to display NGN and Total amount side-by-side
-        total_row_layout = QHBoxLayout()
-        
-        self.ngn = QLabel("NGN")
-        self.ngn.setStyleSheet("font-size:15px; font-weight:600; color:black; background:transparent;")
-
-        self.total = QLabel("0.00")
-        self.total.setAlignment(Qt.AlignRight)
-        self.total.setStyleSheet("font-size:20px; font-weight:600; color:#444; background:transparent;")
-        
-        total_row_layout.addWidget(self.ngn)
-        total_row_layout.addWidget(self.total)
-
-        self.unpaid = QLabel("Unpaid 0.00")
-        self.unpaid.setAlignment(Qt.AlignRight)
-        self.unpaid.setStyleSheet("font-size:20px; color:#2d7dd2; background:transparent;")
-
-        # Build internal layout structure inside summary frame container card
-        self.summary_layout.addWidget(self.amount_top)
-        self.summary_layout.addSpacing(0)
-        self.summary_layout.addWidget(self.discount_label)
-        self.summary_layout.addWidget(self.discount_input)
-        self.summary_layout.addSpacing(0)
-        self.summary_layout.addWidget(self.vat_label)
-        self.summary_layout.addSpacing(0)
-        self.summary_layout.addWidget(self.line)
-        self.summary_layout.addSpacing(5)
-        self.summary_layout.addLayout(total_row_layout) # Added row wrapper layout box
-        self.summary_layout.addSpacing(0)
-        self.summary_layout.addWidget(self.unpaid)
-
-        # FIXED: Registered your styled summary component card back into your main layout box tree 
-        main_vbox_3.addWidget(summary)
-
-
-        main_vbox_3.addWidget(summary)
-
-        self.top_content.addWidget(frame1)
-        # self.top_content.addWidget(summary, 1)
-        
-        self.top_content.setSpacing(0)
-        self.top_content.setContentsMargins(0,0,0,0)
+        content_layout.addWidget(frame1)
 
         #================GETTING DATA FROM DATABASE===================
         def get_productId(self, product_name):
@@ -582,7 +409,8 @@ class InvoiceUI(QWidget):
         # print(self.get_purchaseinvoice())
 
         # ================= ADD TO MAIN =================
-        content_layout.addLayout(self.top_content)
+        # content_layout.addLayout(self.top_content)
+        # content_layout.addLayout(self.top_content)
         content_layout.addSpacing(0)
         content_layout.addWidget(self.table)
 
@@ -2357,11 +2185,11 @@ class DashboardUI(QWidget):
         self.open_tab = open_tab_callback
 
         self.setWindowTitle("Wizard Cloud Dashboard")
-        self.setGeometry(0, 0, 800, 700)
+        # self.setGeometry(0, 0, 800, 700)
 
         self.setStyleSheet("""
             QWidget {
-                background: #f5f7fb;
+                background: #0d1f16;
                 font-family: Segoe UI;
             }
         """)
@@ -2375,7 +2203,7 @@ class DashboardUI(QWidget):
     def build_ui(self):
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(0, 0, 0, 183)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
         # ================= TOP BAR =================
@@ -2390,6 +2218,7 @@ class DashboardUI(QWidget):
 
         top_layout = QHBoxLayout(top_bar)
         top_layout.setContentsMargins(0, 0, 0, 0)
+        top_layout.setSpacing(0)
 
         logo = QLabel("WIZARD CLOUD")
         logo.setStyleSheet("""
@@ -2500,7 +2329,7 @@ class DashboardUI(QWidget):
                 row += 1
 
         # ================= ADD UI =================
-        main_layout.addWidget(top_bar)
+        # main_layout.addWidget(top_bar)
         main_layout.addLayout(grid)
 
     # ================= TOP CLICK =================
@@ -2526,7 +2355,7 @@ class MainWindowUI(QWidget):
                 border: none;
                 margin: 0px;
                 padding: 0px;
-                background: #202124;
+                background: #0d1f16;
             }
 
             QTabWidget::pane {
@@ -2630,7 +2459,7 @@ if __name__ == "__main__":
     # Fusion is highly customizable via Qt Style Sheets (QSS)
     app.setStyle('Fusion')
 
-    window = MainWindowUI()
+    window = InvoiceUI()
     window.showMaximized()
 
     sys.exit(app.exec_())
